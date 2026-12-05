@@ -86,8 +86,8 @@ test('missing and stalled media fail open without recording a daily view',async 
    await page.getByRole('button',{name:/Start session/}).click();assert.equal(await page.evaluate(()=>view),'journal');
   }
 });
-test('storage failures roll back welcome preference; launch intro preserves unfinished session',async t=>{
- const page=await setup(t,{draft:{id:'in-progress',intervals:[]}});await page.locator('.welcome-intro:not(.loading)').waitFor();await page.getByRole('button',{name:'Skip',exact:true}).click();
+test('storage failures roll back welcome preference and unfinished sessions skip the launch intro',async t=>{
+ const page=await setup(t,{draft:{id:'in-progress',intervals:[]}});assert.equal(await page.locator('.welcome-intro').count(),0);
  await page.evaluate(()=>nav('profile'));const before=await stored(page);
  await page.evaluate(()=>{Storage.prototype.setItem=function(){throw Error('blocked')}});
  // Click once: uncheck() retries forever because rollback intentionally restores checked state.
@@ -133,8 +133,8 @@ test('first paint is gated and a slow image is covered by an opaque skippable we
  assert.equal(await page.evaluate(()=>localStorage.getItem(WELCOME_DAY_KEY)),null);
 });
 
-test('returning to the app replays welcome without interrupting an active timer',async t=>{
+test('returning to the app keeps an active timer running without replaying welcome',async t=>{
  const page=await setup(t);await page.locator('.welcome-intro:not(.loading)').waitFor();await page.getByRole('button',{name:'Skip',exact:true}).click();
  await page.evaluate(()=>{beginLive();startInterval('sauna');Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));Object.defineProperty(document,'hidden',{configurable:true,value:false});document.dispatchEvent(new Event('visibilitychange'))});
- await page.locator('.welcome-intro:not(.loading)').waitFor();await page.clock.runFor(5000);assert.equal(await page.locator('.welcome-intro').count(),0);assert.equal(await page.evaluate(()=>view),'journal');assert.equal(await page.evaluate(()=>draft.current.running),true);assert.ok(await page.evaluate(()=>currentElapsed())>=5000);
+ await page.clock.runFor(5000);assert.equal(await page.locator('.welcome-intro').count(),0);assert.equal(await page.evaluate(()=>view),'journal');assert.equal(await page.evaluate(()=>draft.current.running),true);assert.ok(await page.evaluate(()=>currentElapsed())>=5000);
 });

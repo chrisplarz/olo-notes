@@ -9,6 +9,7 @@ for(const width of [390,1280])test(`daily reflection and session regression at $
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',r=>r.request().url()==='http://loyly.test/'?r.fulfill({contentType:'text/html',body:html}):r.abort());
  await page.clock.install({time:new Date(2026,9,15,12)});
+ await page.addInitScript(()=>localStorage.setItem('olo-auth-entry-visited','1'));
  await page.goto('http://loyly.test/');
  const header=page.locator('.reflection-header');
  assert.equal(await page.locator('.reflection-heading time').count(),0);

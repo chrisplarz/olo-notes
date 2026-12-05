@@ -88,7 +88,7 @@ review. No database schema or security-policy changes are required.
 
 Home includes a collapsed Daily Reflection beside the weekly rhythm, below the session controls and key statistics. Its 30 curated messages are bundled in
 `index.html`, so no network, account, or AI API is needed. The header supports
-keyboard activation, announces its expanded state, and respects reduced motion. Weeks start on Sunday across Home and Insights; weekly attendance goals reset with that boundary.
+keyboard activation, announces its expanded state, and respects reduced motion. Read more uses that same toggle; when expanded, the same button becomes Read less below the quote source link. Closing restores it beneath the attribution and preserves keyboard focus. Weeks start on Sunday across Home and Insights; weekly attendance goals reset with that boundary.
 
 `reflectionProvider.getDaily(date)` is the replacement boundary for a future
 Supabase or AI content source. The current provider uses the browser's local
@@ -112,7 +112,7 @@ this code change does not update Figma automatically.
 
 The visible name is Ølo Notes, with the tagline Your Nordic Wellness Journal. Browser and installable-app names follow the new brand. Existing journal, cloud, timer, backup and recovery keys remain unchanged for compatibility.
 
-The five-second welcome plays on page launch and returning from the background, without resetting running timers or daily thought rotation. The existing preference still controls playback; reduced motion, Skip and media failure remain supported. The former once-a-day marker is ignored.
+Returning account holders open Home as soon as session restoration finishes. The welcome preference applies to device-only launches, with a manual preview in Appearance. Launch and foregrounding preserve running timers and daily thought rotation. See [authentication and launch](docs/authentication-and-launch.md) for social provider setup, session recovery and review status.
 
 The header weather control opens a city picker. City search uses Open-Meteo geocoding; current temperature, weather code and day/night state use its forecast API. Only the selected city is stored on this device under `olo-weather-location-v1`; it is separate from journal data and cloud sync. No automatic geolocation is requested. Refreshes are limited to roughly every 15 minutes, and current data older than 30 minutes is marked unavailable. Missing location and network failures do not invent weather readings. The weather dialog links to Open-Meteo attribution and supports changing/removing the city.
 

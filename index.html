@@ -4,6 +4,9 @@
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/><meta name="theme-color" content="#1c3531"/>
 <title>Ølo Notes — Nordic Wellness Journal</title>
 <meta name="description" content="A mindful sauna and cold plunge journal."/>
+<meta name="referrer" content="strict-origin"/>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 <style>
 @font-face{font-family:Lora;src:url('./assets/fonts/lora.ttf') format('truetype');font-weight:400 700;font-style:normal;font-display:swap}
 @font-face{font-family:'Plus Jakarta Sans';src:url('./assets/fonts/plus-jakarta-sans.ttf') format('truetype');font-weight:400 800;font-style:normal;font-display:swap}
@@ -55,7 +58,6 @@ body::after{background:url('./assets/botanical.svg') no-repeat right -130px bott
 /* Match the existing uppercase reflection label across the Home statistics. */
 #page-home .stats .stat-label{text-transform:uppercase;font-size:10px;font-weight:700;letter-spacing:.16em;color:var(--pine2)}
 .reflection-hint{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:7px}.reflection-hint::before{content:'';width:18px;height:1px;background:var(--moss)}
-html.welcome-pending .app,html.welcome-pending .bottom-nav{visibility:hidden}
 .welcome-intro.loading{animation:none;opacity:1}.welcome-intro.loading .welcome-wordmark{animation:none;opacity:1}
 
 /* Shared activity palette for metric summaries and duration badges. */
@@ -64,8 +66,9 @@ html.welcome-pending .app,html.welcome-pending .bottom-nav{visibility:hidden}
 .modal .metric-card .stat-number{font-size:clamp(22px,3vw,32px)}.modal .metric-card .stat-unit{display:inline-block}
 
 .interval-length{color:var(--ink);white-space:nowrap}.interval-icon{background:var(--sauna)}.interval-icon.cold{background:var(--cold-bg);color:var(--cold)}.interval-icon.rest{background:var(--rest-bg);color:var(--rest)}
-.activity-btn{--activity-bg:var(--sauna);--activity-accent:#b86d42;--activity-selected-accent:#995128;--activity-text:#b86d42;--activity-selected-text:#995128;--activity-border:var(--metric-press-sauna);background:var(--activity-bg);border-color:var(--activity-border);color:var(--activity-text);line-height:18.2px;padding:12px;transition:background-color .15s,border-color .15s,box-shadow .15s}
-.activity-btn[data-type=cold]{--activity-bg:var(--cold-bg);--activity-accent:var(--cold);--activity-selected-accent:var(--cold);--activity-border:var(--metric-press-cold);--activity-text:#1b353f;--activity-selected-text:#1b353f}
+.activity-btn,.live-activity-dropdown{--activity-bg:var(--sauna);--activity-accent:#b86d42;--activity-selected-accent:#995128;--activity-text:#b86d42;--activity-selected-text:#995128;--activity-border:var(--metric-press-sauna)}
+.activity-btn{background:var(--activity-bg);border-color:var(--activity-border);color:var(--activity-text);line-height:18.2px;padding:12px;transition:background-color .15s,border-color .15s,box-shadow .15s}
+.activity-btn[data-type=cold],.live-activity-dropdown[data-type=cold]{--activity-bg:var(--cold-bg);--activity-accent:var(--cold);--activity-selected-accent:var(--cold);--activity-border:var(--metric-press-cold);--activity-text:#1b353f;--activity-selected-text:#1b353f}
 .activity-btn[data-type=rest]{--activity-bg:var(--rest-bg);--activity-accent:var(--rest);--activity-selected-accent:var(--rest);--activity-border:var(--metric-press-rest);--activity-text:var(--ink);--activity-selected-text:var(--ink)}
 .activity-btn[data-type].selected{background:var(--activity-bg);border:2px solid var(--activity-selected-accent,var(--activity-accent));color:var(--activity-selected-text,var(--activity-text));box-shadow:none}
 .activity-btn svg{width:20px;height:20px;flex-shrink:0;color:var(--activity-accent)}.activity-btn.selected svg{color:var(--activity-selected-accent,var(--activity-accent))}
@@ -74,6 +77,15 @@ html.welcome-pending .app,html.welcome-pending .bottom-nav{visibility:hidden}
 .activity-btn:not(:disabled):active,.activity-btn:not(:disabled).is-pressed{background:var(--activity-border)}
 @media(max-width:680px){.activity-btn{padding:8px 3px}.activity-btn svg{width:15px;height:15px}}
 @media(prefers-reduced-motion:reduce){.activity-btn{transition:none}}
+.live-activity-dropdown{position:relative;min-width:0}
+.live-activity-dropdown summary{height:100%;list-style:none;cursor:pointer}
+.live-activity-dropdown summary::-webkit-details-marker{display:none}
+.visit-session-card .activity-btn .activity-chevron svg{display:block;width:12px;height:12px;transform:rotate(90deg)}
+.live-activity-dropdown[open] .activity-chevron svg{transform:rotate(-90deg)}
+.live-activity-choices{position:absolute;z-index:2;inset-block-start:calc(100% + 6px);inset-inline-start:0;min-width:max(100%, 124px);padding:4px;background:var(--activity-bg);border:1px solid var(--activity-border);border-radius:12px;box-shadow:0 6px 16px rgba(30,40,30,.12)}
+.live-activity-choices button{display:block;width:100%;min-height:44px;padding:8px;border:0;border-radius:8px;background:transparent;color:var(--activity-selected-text);text-align:start;font:inherit;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer}
+.live-activity-choices button:is(:hover,:focus-visible,:active){background:var(--activity-border)}
+
 .timer-panel.sauna{--timer-band:var(--heat);background:var(--sauna);color:var(--ink)}.timer-panel.cold{--timer-band:var(--cold);background:var(--cold-bg);color:var(--ink)}.timer-panel.rest{--timer-band:var(--rest);background:var(--rest-bg);color:var(--ink)}
 .timer-panel:is(.sauna,.cold,.rest):before{border-color:color-mix(in srgb,var(--timer-band) 28%,transparent);box-shadow:0 0 0 35px color-mix(in srgb,var(--timer-band) 9%,transparent),0 0 0 36px color-mix(in srgb,var(--timer-band) 22%,transparent),0 0 0 75px color-mix(in srgb,var(--timer-band) 7%,transparent),0 0 0 76px color-mix(in srgb,var(--timer-band) 16%,transparent)}
 .timer-panel:is(.sauna,.cold,.rest) .timer-label{color:var(--pine2)}.timer-panel:is(.sauna,.cold,.rest) .timer-hint{color:#53665b}
@@ -230,8 +242,8 @@ body:has(.sheet-layer,.timer-info-dialog[open]){overflow:hidden}
 }
 /* Match the introduction's wordmark lockup at sidebar scale. */
 .sidebar-brand{align-self:flex-start;max-width:100%;padding:0 16px;margin-bottom:48px;text-align:center}
-.sidebar-brand .brand{padding:0;font:500 28px/1.1 Lora,Georgia,serif;letter-spacing:-.035em;white-space:nowrap}
-.sidebar-brand .brand-sub{width:max-content;max-width:100%;padding:6px 0 0;margin:6px auto 0;border-top:1px solid currentColor;font-size:7.2px;line-height:1.4;letter-spacing:.15em;text-transform:uppercase;color:inherit;opacity:.75}
+.sidebar-brand .brand,.mobile-wordmark .brand{padding:0;font:500 28px/1.1 Lora,Georgia,serif;letter-spacing:-.035em;white-space:nowrap}
+.sidebar-brand .brand-sub,.mobile-wordmark .brand-sub{width:max-content;max-width:100%;padding:6px 0 0;margin:6px auto 0;border-top:1px solid currentColor;font-size:7.2px;line-height:1.4;letter-spacing:.15em;text-transform:uppercase;color:inherit;opacity:.75}
 .reflection-hint::before{display:none}
 @media(max-width:950px){.sidebar-brand{padding:0 9px}}
 @media(max-width:680px){
@@ -468,7 +480,7 @@ body:has(.sheet-layer,.timer-info-dialog[open]){overflow:hidden}
 body:has(#page-home.active)::before{display:none}
 body::after{background:url('./assets/home-botanical.png') no-repeat right -72px top;background-size:650px 1000px;opacity:.12;mask-image:none;-webkit-mask-image:none}
 .sidebar{padding:24px 16px;height:100vh;height:100dvh;min-height:0;align-self:start;position:sticky;top:0;overflow-y:auto}.sidebar-brand,.sidebar-bottom{flex-shrink:0}@media(min-width:769px){.main{padding-bottom:32px}}
-.sidebar-brand{width:100%;padding:0 16px;margin-bottom:48px}.sidebar-brand .brand-sub{width:188px;max-width:100%}.nav{gap:16px}
+.sidebar-brand{width:100%;padding:0 16px;margin-bottom:48px}.sidebar-brand .brand-sub,.mobile-wordmark .brand-sub{width:188px;max-width:100%}.nav{gap:16px}
 .sidebar-bottom{margin-top:auto;padding-top:32px;width:100%}.sidebar-settings{margin-bottom:8px}.sidebar-foot{margin:0;padding:24px 12px 0}.sidebar-foot p{margin-bottom:12px}
 .home-greeting{margin:0 0 32px}.hero{min-height:318px}.hero-content{width:100%;max-width:460px}.hero h2{max-width:460px}.hero p{margin:14px 0 0}.hero .actions{margin-top:14px}
 .hero:after{inset:0;width:auto;height:auto;border-radius:inherit;background:url('./assets/home-texture.png') no-repeat left top,radial-gradient(ellipse at 80% 100%,#6b8d75,transparent 70%);background-size:512px 512px,auto;opacity:.12;pointer-events:none}
@@ -639,18 +651,89 @@ button.live-cycle-segment:hover,.live-cycle-segment.is-current{border-color:var(
 .visit-detail-intervals.compact .interval-content p{margin:0}
 .visit-detail-intervals.compact .interval-content p:empty{display:none}
 
+
+/* Reuse the sidebar wordmark on mobile with the existing pine color. */
+.mobile-wordmark{display:none;text-align:center}.guided-recovery-notice{display:flex;align-items:flex-start;gap:12px}.guided-recovery-notice>span{flex:1;min-width:0}.guided-recovery-notice .icon-btn{flex:none;color:inherit;min-width:44px;min-height:44px;margin:-7px -7px -7px 0;font-size:24px}
+@media(max-width:680px){.topline .mobile-wordmark{display:block;margin:0;padding:0;color:var(--pine);flex:0 1 180px;min-width:0}.topline #pageEyebrow{display:none}.topline{flex-wrap:nowrap}.mobile-wordmark .brand{font-size:28px}.mobile-wordmark .brand-sub{max-width:100%}}
 </style>
-<script>
-// Gate the first paint only when a daily intro is eligible. No journal data is changed.
-try{const saved=JSON.parse(localStorage.getItem('loyly-journal-v1')||'null');
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&saved?.profile?.appearance?.dailyIntro!==false&&!document.hidden){document.documentElement.classList.add('welcome-pending');setTimeout(()=>document.documentElement.classList.remove('welcome-pending'),2000)}}catch(e){}
-</script>
-<meta name="olo-release" content="104">
+<style>
+.launch-status{display:none}
+html.launch-pending .app,html.launch-pending .bottom-nav{visibility:hidden}
+html.launch-pending .launch-status{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:var(--sand);color:var(--pine);padding:24px;gap:14px}
+.launch-status .brand{padding:0}.launch-status p{margin:0}
+.account-dialog.auth-entry{inset:0;margin:0;border:0;border-radius:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;padding:0;background:var(--auth-sky,var(--sand));color:var(--auth-ink,var(--pine));box-shadow:none;overscroll-behavior:contain}
+.auth-entry-layout{position:relative;isolation:isolate;display:grid;justify-items:center;align-items:center;min-height:100%;padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.auth-landscape{position:absolute;inset:auto 0 0;height:68%;z-index:-1;overflow:hidden;pointer-events:none}
+.auth-entry .auth-landscape svg{display:block;width:100%;height:100%;opacity:.56}
+.auth-landscape::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,var(--auth-sky,var(--sand)),transparent 66%)}
+.auth-entry-content{width:min(100%,416px);min-width:0}
+.auth-identity{text-align:center;margin:0 0 20px;color:var(--auth-ink,var(--pine))}
+.auth-identity .auth-wordmark{display:block;padding:0;font:500 clamp(2rem,6vw,3rem)/1.05 Lora,Georgia,serif;letter-spacing:-.055em}
+.auth-identity img{display:block;width:100%;max-width:204px;height:auto;margin:auto}
+.auth-card{position:relative;padding:clamp(20px,4vw,32px);background:var(--auth-surface,var(--paper));color:var(--auth-ink,var(--pine));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.auth-card h1{font-size:clamp(26px,5vw,34px);text-align:center;margin:0 0 14px}
+.auth-card .auth-description{font-size:.9375rem;color:inherit;text-align:center;margin-bottom:16px}
+.auth-card .field{margin-bottom:12px}
+.auth-card .field label,.auth-card .text-btn,.auth-card .btn,.auth-card .input-help{font-size:.875rem}
+.auth-card .input-help,.auth-card .text-btn{color:inherit}
+.auth-card .text-btn{text-decoration:underline;text-underline-offset:3px}
+.auth-card .btn:not(.btn-outline){background:var(--auth-action,var(--pine));color:var(--auth-action-text,white)}
+.auth-card .btn-outline{color:inherit;border-color:currentColor}
+.auth-card .account-actions{justify-content:center}
+.auth-providers,.auth-card .account-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.auth-card .auth-providers .btn{background:#fff}
+.auth-divider{display:flex;align-items:center;gap:12px;font-size:.875rem;margin:12px 0}
+.auth-divider::before,.auth-divider::after{content:'';height:1px;background:var(--button-border);flex:1}
+.auth-card .auth-create,.auth-card .auth-continue{text-align:center;font-size:.875rem;margin:6px 0 0}
+.auth-card .auth-continue .text-btn{padding-inline:8px}
+.auth-card :is(button,input):focus-visible{outline:2px solid var(--auth-ink,var(--pine));outline-offset:3px}
+.auth-card .account-error{font-size:.875rem;color:#8b3b31}
+.auth-card .auth-status:empty{display:none}
+.auth-welcome .auth-entry-layout{align-items:start;padding-block-start:max(clamp(42px,14dvh,184px),env(safe-area-inset-top));padding-block-end:max(16px,env(safe-area-inset-bottom));overflow:hidden}
+.auth-welcome .auth-entry-content{width:min(100%,34.5rem)}
+.auth-welcome .auth-identity{margin-bottom:clamp(24px,5dvh,42px)}
+.auth-welcome .auth-wordmark{font-size:clamp(2.75rem,10vw,5.25rem)}
+.auth-tagline{display:block;margin-top:10px;font:italic 400 clamp(1.15rem,4vw,2.125rem)/1.2 Lora,Georgia,serif}
+.auth-welcome .auth-identity::after{content:'';display:block;width:3rem;height:1px;background:currentColor;margin:clamp(21px,4dvh,40px) auto 0}
+.auth-welcome .auth-landscape{height:65%}
+.auth-welcome .auth-landscape svg{opacity:.78}
+.auth-welcome .auth-landscape::after{background:linear-gradient(to bottom,var(--auth-sky,var(--sand)) 2%,transparent 78%)}
+.auth-welcome .auth-card{padding:0;background:transparent;border:0;box-shadow:none}
+.auth-welcome .auth-card h1{font-size:clamp(1.55rem,5.2vw,2.65rem);font-weight:500;letter-spacing:-.055em;line-height:1.16;margin-bottom:clamp(10px,2dvh,20px)}
+.auth-welcome .auth-description{font-size:clamp(1rem,2.8vw,1.375rem);line-height:1.5;margin-inline:auto;max-width:34rem;margin-bottom:0}
+.auth-welcome-options{position:relative;isolation:isolate;margin-top:clamp(24px,5dvh,54px);text-align:center;color:var(--auth-action-text,white)}
+.auth-welcome-options::before{content:'';position:absolute;inset:-18px -100vmax -100vmax;z-index:-1;background:linear-gradient(to bottom,transparent,rgba(17,33,29,.75) 110px,rgba(17,33,29,.75));pointer-events:none}
+.auth-welcome-options .auth-providers{gap:clamp(8px,1.2dvh,14px)}
+.account-dialog .auth-welcome-options .btn{width:100%;min-height:clamp(48px,6dvh,72px);border-radius:clamp(12px,2vw,22px);font-size:clamp(.9375rem,2.6vw,1.375rem);gap:clamp(10px,2vw,24px);padding-inline:14px}
+.auth-welcome-options .auth-providers .btn{color:#151a17;background:#fff;border:1px solid #fff}
+.auth-provider-logo,.account-dialog .auth-email-option svg{width:clamp(22px,4vw,34px);height:clamp(22px,4vw,34px);flex:none}
+.auth-provider-logo{display:block;overflow:hidden}
+.auth-provider-logo img{display:block;width:100%;height:100%;object-fit:contain}
+.auth-provider-logo.apple img{transform:scale(2.2)}
+.auth-welcome-options .auth-divider{justify-content:center;margin:clamp(8px,2dvh,23px) auto;max-width:65%;gap:clamp(12px,3vw,28px);font-size:clamp(.9375rem,2.5vw,1.25rem)}
+.auth-welcome-options .auth-divider::before,.auth-welcome-options .auth-divider::after{background:currentColor;opacity:.8}
+.auth-welcome-options .auth-email-option{border:1px solid currentColor}
+.auth-welcome-options .auth-create{font-size:clamp(.9375rem,2.5vw,1.25rem);margin:clamp(8px,1.6dvh,18px) 0 0}
+.auth-welcome-options .text-btn{font-size:inherit;padding-inline:4px}
+.auth-welcome-options .auth-continue,.auth-welcome-options .auth-legal{margin:0;font-size:clamp(.875rem,2vw,1rem)}
+.auth-welcome-options .auth-legal a{color:inherit;text-underline-offset:3px}
+.auth-welcome .account-error{color:inherit;background:#24352f;border-radius:12px;padding:10px 14px;text-align:center}
+.auth-welcome .account-error:empty{padding:0}
+.auth-welcome-options :is(button,a):focus-visible{outline:2px solid white;outline-offset:3px}
+@media(max-width:440px){.auth-identity{margin-bottom:14px}.auth-identity img{max-width:168px}.auth-landscape{height:54%}}
+</style>
+<meta name="olo-release" content="108">
 </head>
 <body>
+<div class="launch-status" role="status"><div class="brand">Ølo Notes</div><p>Opening your journal…</p></div>
+<script>
+document.documentElement.classList.add('launch-pending');
+// Restore access to the shell even if the application script fails to start.
+const launchFallback=setTimeout(()=>document.documentElement.classList.remove('launch-pending'),10000);
+</script>
 <div class="app">
 <aside class="sidebar"><div class="sidebar-brand" aria-label="Ølo Notes — Your Nordic Wellness Journal"><div class="brand">Ølo Notes</div><div class="brand-sub">Your Nordic Wellness Journal</div></div><nav class="nav" id="sideNav"></nav><div class="sidebar-bottom"><nav class="nav sidebar-settings" id="sidebarSettings" aria-label="Settings"></nav><div class="sidebar-foot"><span class="eyebrow" style="color:#9eb5a4">A SMALL RITUAL, REPEATED.</span><p>Find warmth. Embrace the cold.<br/><strong>Notice how you feel.</strong></p></div></div></aside>
-<main class="main"><header class="topline"><div class="eyebrow" id="pageEyebrow">THE ART OF FEELING WELL</div><div class="topline-right"><button type="button" id="accountControl" class="account-control" aria-label="Sign In" aria-haspopup="dialog" onclick="showAccount()"></button></div></header>
+<main class="main"><header class="topline"><div class="mobile-wordmark" aria-label="Ølo Notes — Your Nordic Wellness Journal"><div class="brand">Ølo Notes</div><div class="brand-sub">Your Nordic Wellness Journal</div></div><div class="eyebrow" id="pageEyebrow">THE ART OF FEELING WELL</div><div class="topline-right"><button type="button" id="accountControl" class="account-control" aria-label="Sign In" aria-haspopup="dialog" onclick="showAccount()"></button></div></header>
 <section id="page-home" class="page active"></section><section id="page-journal" class="page"></section><section id="page-insights" class="page"></section><section id="page-profile" class="page"></section>
 <footer class="sync-footer"><button type="button" onclick="showSyncDetails()"><span id="syncStatus" role="status" aria-live="polite">Saved on this device</span></button><button type="button" id="insightVersionToggle" onclick="toggleInsightVersion()">Switch to original Insights</button></footer></main></div><dialog id="accountDialog" class="account-dialog" aria-labelledby="accountTitle"></dialog><nav class="bottom-nav" id="bottomNav"></nav><div id="modalRoot"></div><dialog id="intentionDialog" class="intention-dialog"></dialog><dialog id="timerInfoDialog" class="timer-info-dialog sheet-modal" aria-labelledby="timerInfoTitle"><div class="section-head"><h2 id="timerInfoTitle">Using the timer</h2><button type="button" class="icon-btn" aria-label="Close timer information" onclick="document.getElementById('timerInfoDialog').close()"><span aria-hidden="true">×</span></button></div><div class="session-info"><p>A phone may overheat in a sauna. You can leave your phone outside, use the timer when convenient, and adjust any recorded durations afterward.</p><p>Your timer uses timestamps and saves its draft locally, so locking your phone or switching apps won't lose your elapsed time. Pause it during breaks you don't want counted.</p></div><div class="actions sheet-actions"><button type="button" class="btn" onclick="document.getElementById('timerInfoDialog').close()">Got it</button></div></dialog><aside id="calendarFeedback" aria-live="polite"></aside><div id="toastRoot"></div>
 <script>
@@ -921,7 +1004,7 @@ function startGuidedRitual(){
 }
 function guidedActiveMarkup(r){
   const s=r.steps[r.cursor],activity=OloRituals.activities[s.activity],elapsed=OloRituals.elapsed(r),waiting=!!r.awaitingCold;
-  return `<section class="guided-experience" aria-labelledby="guidedTitle">${guidedHeading(r.name)}${guidedRecovery?'<div class="notice guided-recovery" role="status">Your unfinished ritual was recovered. Active time continued while you were away; paused time was excluded. Review any uncertain times before saving.</div>':''}<div class="timer-panel guided-panel ${activity.type}"><div class="timer-label">STEP ${r.cursor+1} OF ${r.steps.length}</div><h3>${activity.label}</h3><div class="timer-value" id="guidedClock" role="timer" aria-label="Time remaining" aria-live="off">${fmtTime(waiting?s.plannedMs:Math.max(0,s.plannedMs-elapsed))}</div><p id="guidedTimerStatus" class="timer-hint" role="status" aria-live="polite">${guidedTimerStatus(r,elapsed)}</p><div class="guided-progress" role="progressbar" aria-label="Current step planned time" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${waiting?0:Math.min(100,Math.floor(elapsed/s.plannedMs*100))}"><span id="guidedProgressFill" style="width:${waiting?0:Math.min(100,elapsed/s.plannedMs*100)}%"></span></div><div class="guided-timing"><span>Planned <strong>${guidedTime(s.plannedMs)}</strong></span><span>Actual <strong id="guidedActual">${fmtTime(elapsed)}</strong></span></div></div>${waiting?'<div class="notice guided-recovery">Cold exposure is optional. The timer is waiting. Begin only when you choose to, or skip this step.</div>':''}<div class="guided-active-actions"><div class="dialog-button-bar">${waiting?'<button type="button" class="btn" onclick="requestGuidedCold()">Begin Cold Plunge…</button>':`<button type="button" class="btn" id="guidedPause" onclick="guidedAction('${r.runningSince===null?'resume':'pause'}')">${icon(r.runningSince===null?'play':'pause')} ${r.runningSince===null?'Resume':'Pause'}</button><button type="button" class="btn btn-outline" onclick="guidedAction('complete')">${r.cursor===r.steps.length-1?'Complete & review':'Complete & Next'}</button>`}<button type="button" class="btn btn-outline" onclick="guidedAction('skip')">Skip Step</button></div><button type="button" class="text-btn guided-end" onclick="requestGuidedEnd()">End Ritual</button></div><p class="small guided-next">${r.steps[r.cursor+1]?`Up next: <strong>${OloRituals.activities[r.steps[r.cursor+1].activity].label}</strong> · ${guidedTime(r.steps[r.cursor+1].plannedMs)}${r.steps[r.cursor+1].activity==='cold'?' · Confirmation required':''}`:'Last step. Finish when you feel ready.'}</p>${guidedSafety()}</section>`;
+  return `<section class="guided-experience" aria-labelledby="guidedTitle">${guidedHeading(r.name)}${guidedRecovery?'<div class="notice guided-recovery guided-recovery-notice"><span role="status">Your unfinished ritual was recovered. Active time continued while you were away; paused time was excluded. Review any uncertain times before saving.</span><button type="button" class="icon-btn" aria-label="Dismiss recovery notice" onclick="dismissGuidedRecovery(this)"><span aria-hidden="true">×</span></button></div>':''}<div class="timer-panel guided-panel ${activity.type}"><div class="timer-label">STEP ${r.cursor+1} OF ${r.steps.length}</div><h3>${activity.label}</h3><div class="timer-value" id="guidedClock" role="timer" aria-label="Time remaining" aria-live="off">${fmtTime(waiting?s.plannedMs:Math.max(0,s.plannedMs-elapsed))}</div><p id="guidedTimerStatus" class="timer-hint" role="status" aria-live="polite">${guidedTimerStatus(r,elapsed)}</p><div class="guided-progress" role="progressbar" aria-label="Current step planned time" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${waiting?0:Math.min(100,Math.floor(elapsed/s.plannedMs*100))}"><span id="guidedProgressFill" style="width:${waiting?0:Math.min(100,elapsed/s.plannedMs*100)}%"></span></div><div class="guided-timing"><span>Planned <strong>${guidedTime(s.plannedMs)}</strong></span><span>Actual <strong id="guidedActual">${fmtTime(elapsed)}</strong></span></div></div>${waiting?'<div class="notice guided-recovery">Cold exposure is optional. The timer is waiting. Begin only when you choose to, or skip this step.</div>':''}<div class="guided-active-actions"><div class="dialog-button-bar">${waiting?'<button type="button" class="btn" onclick="requestGuidedCold()">Begin Cold Plunge…</button>':`<button type="button" class="btn" id="guidedPause" onclick="guidedAction('${r.runningSince===null?'resume':'pause'}')">${icon(r.runningSince===null?'play':'pause')} ${r.runningSince===null?'Resume':'Pause'}</button><button type="button" class="btn btn-outline" onclick="guidedAction('complete')">${r.cursor===r.steps.length-1?'Complete & review':'Complete & Next'}</button>`}<button type="button" class="btn btn-outline" onclick="guidedAction('skip')">Skip Step</button></div><button type="button" class="text-btn guided-end" onclick="requestGuidedEnd()">End Ritual</button></div><p class="small guided-next">${r.steps[r.cursor+1]?`Up next: <strong>${OloRituals.activities[r.steps[r.cursor+1].activity].label}</strong> · ${guidedTime(r.steps[r.cursor+1].plannedMs)}${r.steps[r.cursor+1].activity==='cold'?' · Confirmation required':''}`:'Last step. Finish when you feel ready.'}</p>${guidedSafety()}</section>`;
 }
 function guidedTimerStatus(r,elapsed){if(r.awaitingCold)return 'Waiting for your confirmation';if(r.runningSince===null)return 'Paused · Take your time';return elapsed>=r.steps[r.cursor].plannedMs?'Planned time has elapsed. Move on whenever you’re ready.':'Your pace. Move on or pause whenever you need.'}
 function updateGuidedClock(){
@@ -999,6 +1082,7 @@ function editGuidedVisit(visitId){
   guidedEditHidden=false;guidedMode='guided';sessionTab='timer';closeModal();nav('journal');guidedFocus('guidedTitle');
 }
 function discardGuidedEdit(){if(!confirm('Cancel these edits? The saved visit will stay unchanged.'))return;const r=db.guidedRitualEdit;if(guidedCommit({phase:'saved',id:r.id},'guidedRitualEdit'))guidedFocus('guidedTitle')}
+function dismissGuidedRecovery(button){guidedRecovery=false;button.closest('.guided-recovery-notice').remove();guidedFocus('guidedTitle')}
 function guidedRestoreContext(){
   guidedPreview=null;guidedShowList=false;guidedRecovery=false;guidedEditHidden=false;guidedAwayAt=null;
   const r=db.guidedRitual;
@@ -1048,6 +1132,7 @@ function readStore(){try{let d=JSON.parse(localStorage.getItem(KEY));if(d&&Array
 function readDraft(){if(Object.hasOwn(db,'activeVisit'))return db.activeVisit;try{let x=JSON.parse(localStorage.getItem(DRAFTKEY));if(x&&Array.isArray(x.intervals))return x}catch(e){}return null}
 let cloud=readCloudConfig(), cloudMeta=readCloudMeta(), syncing=false, syncPending=false, syncTimer=null, lastCloudStatus='Saved on this device';
 let accountEpoch=0,accountAbort=null,sessionNeedsAuth=false,syncError='',recoverySession=false,authScene='',authBusy=false,authEmailValue='',accountReturnFocus=null,avatarURL=null,avatarPath=null,photoDraft=null,pendingAuthCallback=null;
+let restoringAccount=false,sessionVerified=false,initialLaunch=true,pendingSocialCallback=null;
 let lastSavedVisits=structuredClone(db.visits),lastSavedProfile=JSON.stringify(db.profile), localEditVersion=0;
 let lastCommittedJournal=structuredClone({...db,activeVisit:draft,syncMeta:cloudMeta});
 function appCloudConfig(){
@@ -1062,7 +1147,7 @@ function readCloudConfig(){
  if(!app)return saved; // Migration: legacy browser configuration still works until the app config is filled in.
  if(saved.url===app.url&&saved.key===app.key)return {...saved,...app}; // Keep existing login session.
  // Project changed: do not reuse authentication tokens for a different Supabase instance.
- const next={...app};localStorage.setItem(CLOUDKEY,JSON.stringify(next));return next;
+ const next={...app};try{localStorage.setItem(CLOUDKEY,JSON.stringify(next))}catch{}return next;
 }
 function readCloudMeta(){try{const m=db.syncMeta||JSON.parse(localStorage.getItem(METAKEY))||{};return {...m,deleted:m.deleted||{},profileUpdatedAt:m.profileUpdatedAt||0,preferenceClocks:m.preferenceClocks||{}}}catch(e){return {deleted:{},profileUpdatedAt:0}}}
 function saveCloudMeta(){localStorage.setItem(METAKEY,JSON.stringify(cloudMeta))}
@@ -1390,7 +1475,7 @@ function mountHomeRipple(){
  const hero=document.querySelector('#page-home .hero');if(!hero||view!=='home')return;
  // Preserve the same motion progress through account or sync-driven Home rerenders.
  if(homeRippleRun){const run=homeRippleRun;if(run.hero!==hero){hero.style.setProperty('--hero-ripple-delay',`-${Math.min(7200,performance.now()-run.startedAt)}ms`);hero.classList.add('is-rippling');hero.classList.toggle('hero-ripple-interaction',run.kind==='interaction');run.hero=hero}return}
- if(!homeRipplePending||document.hidden||document.documentElement.classList.contains('welcome-pending')||welcomeRun)return;
+ if(!homeRipplePending||document.hidden||initialLaunch||welcomeRun)return;
  const motion=matchMedia('(prefers-reduced-motion: reduce)');homeRipplePending=false;if(motion.matches)return;
  const run={hero,motion,kind:homeRippleKind,startedAt:performance.now(),timer:null,motionChange:null};homeRippleRun=run;hero.classList.add('is-rippling');hero.classList.toggle('hero-ripple-interaction',run.kind==='interaction');
  run.motionChange=e=>{if(e.matches)clearHomeRipple()};motion.addEventListener('change',run.motionChange);
@@ -1460,13 +1545,50 @@ function mountTimerRippleMotion(){
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseTimerRippleMotion();else if(view==='journal'&&sessionTab==='timer')mountTimerRippleMotion()});
 
 function timerRippleMarkup(){return `<svg class="timer-ripples ${draft?.current?.running?'is-active':'is-idle'}" viewBox="-500 0 1000 500" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false" style="--timer-ripple-phase:0ms"><circle cx="0" cy="0" r="100" vector-effect="non-scaling-stroke"/><circle cx="0" cy="0" r="100" vector-effect="non-scaling-stroke"/><circle cx="0" cy="0" r="100" vector-effect="non-scaling-stroke"/></svg>`}
-function timerMarkup(){let cur=draft?.current,done=draft?.intervals||[],ended=visitIsEnded(draft),type=cur?.type||done.at(-1)?.type||'sauna';return `<div class="timer-panel live-timer-panel ${cur||ended?type:''}">${timerRippleMarkup()}<button type="button" class="timer-info-button" onclick="openTimerInfo()" aria-label="Timer information"><span aria-hidden="true">i</span></button><div class="timer-label">${ended?'VISIT ENDED':cur?'LIVE SESSION · '+(type==='sauna'?'SAUNA':type==='cold'?'COLD PLUNGE':'REST'):'READY WHEN YOU ARE'}</div><div class="live-timer-readout"><div class="timer-value" id="liveClock">${fmtTime(ended?duration(draft):currentElapsed())}</div><div class="timer-hint">${ended?'Your time is captured. Take a moment to reflect and save.':cur?(cur.running?'Your moment, uninterrupted.':'Timer paused'):'Begin with warmth, cold, or a moment of rest.'}</div></div><div class="actions live-timer-actions">${ended?`<button class="btn btn-light" onclick="openReflectModal()">Reflect &amp; save</button><button class="btn btn-outline" onclick="discardLive()">Discard visit</button>`:cur?`<button class="btn live-timer-primary" onclick="pauseResume()">${icon(cur.running?'pause':'play')} ${cur.running?'Pause':'Resume'}</button><button class="btn live-timer-end" onclick="finishLive()">End Visit</button>`:`<button class="btn live-timer-primary" onclick="startInterval('sauna')">${icon('play')} Begin sauna</button>`}</div></div>
-<div class="activity-options">${Object.entries(LIVE_ACTIVITY_ICONS).map(([x,i])=>`<button class="activity-btn ${cur?.type===x?'selected':''}" data-type="${x}" aria-pressed="${cur?.type===x}" ${ended?'disabled':''} onclick="startInterval('${x}')">${icon(i)}<span>${labelType(x)}</span></button>`).join('')}</div>
+function timerMarkup(){let cur=draft?.current,done=draft?.intervals||[],ended=visitIsEnded(draft),type=cur?.type||done.at(-1)?.type||'sauna';return `<div class="timer-panel live-timer-panel ${cur||ended?type:''}">${timerRippleMarkup()}<button type="button" class="timer-info-button" onclick="openTimerInfo()" aria-label="Timer information"><span aria-hidden="true">i</span></button><div class="timer-label">${ended?'VISIT ENDED':cur?'LIVE SESSION · '+esc(liveIntervalLabel(cur).toUpperCase()):'READY WHEN YOU ARE'}</div><div class="live-timer-readout"><div class="timer-value" id="liveClock">${fmtTime(ended?duration(draft):currentElapsed())}</div><div class="timer-hint">${ended?'Your time is captured. Take a moment to reflect and save.':cur?(cur.running?'Your moment, uninterrupted.':'Timer paused'):'Begin with warmth, cold, or a moment of rest.'}</div></div><div class="actions live-timer-actions">${ended?`<button class="btn btn-light" onclick="openReflectModal()">Reflect &amp; save</button><button class="btn btn-outline" onclick="discardLive()">Discard visit</button>`:cur?`<button class="btn live-timer-primary" onclick="pauseResume()">${icon(cur.running?'pause':'play')} ${cur.running?'Pause':'Resume'}</button><button class="btn live-timer-end" onclick="finishLive()">End Visit</button>`:`<button class="btn live-timer-primary" onclick="startInterval('sauna')">${icon('play')} Begin sauna</button>`}</div></div>
+<div class="activity-options">${Object.keys(LIVE_ACTIVITY_ICONS).map(type=>liveActivityControl(type,cur?.type===type,ended)).join('')}</div>
 ${draft?.intention?`<div class="session-divider" aria-hidden="true"></div>${intentionCard(draft)}`:''}
 ${legacyIntentionMarkup()}
 ${visitHasStarted(draft)?`<div class="section-head session-timeline-heading"><h2>Session timeline</h2><span class="pill live">${ended?'Visit ended':cur?'In progress':'Ready to save'}</span></div>${liveCycleTimeline(done,cur)}<div class="actions" style="margin-top:22px"><button class="btn${ended?'':' live-timer-end'}" onclick="finishLive()">${icon('check')} ${ended?'Reflect &amp; save':'End Visit'}</button><button class="btn btn-outline" onclick="discardLive()">Discard visit</button></div>`:''}
 `}
 const LIVE_ACTIVITY_ICONS={sauna:'flame',cold:'snow',rest:'coffee'};
+const LIVE_ACTIVITY_OPTIONS={
+ sauna:{label:'Hot',choices:['Sauna','Hot shower']},
+ cold:{label:'Cold',choices:['Cold plunge','Cold shower','Outdoors']}
+};
+function liveIntervalLabel(entry){
+ const choices=LIVE_ACTIVITY_OPTIONS[entry.type]?.choices;
+ return choices?.includes(entry.method)?entry.method:labelType(entry.type);
+}
+function liveActivityControl(type,selected,disabled){
+ const option=LIVE_ACTIVITY_OPTIONS[type],label=option?.label||labelType(type);
+ const attrs=`class="activity-btn ${selected?'selected':''}" data-type="${type}"`;
+ const content=`${icon(LIVE_ACTIVITY_ICONS[type])}<span>${label}</span>${option?`<span class="activity-chevron">${icon('chev')}</span>`:''}`;
+ if(!option||disabled){
+  return `<button type="button" ${attrs} aria-pressed="${selected}" ${disabled?'disabled':`onclick="startInterval('rest')"`}>${content}</button>`;
+ }
+ const choices=option.choices.map((choice,index)=>`<button type="button" onclick="selectLiveActivity('${type}',${index},this)">${choice}</button>`).join('');
+ return `<details class="live-activity-dropdown" data-type="${type}" name="live-session-activity"><summary ${attrs} ${selected?'aria-current="true"':''}>${content}</summary><div class="live-activity-choices" role="group" aria-label="${label} activities">${choices}</div></details>`;
+}
+function selectLiveActivity(type,index,button){
+ const dropdown=button.closest('details');
+ dropdown.open=false;
+ startInterval(type,LIVE_ACTIVITY_OPTIONS[type].choices[index]);
+ document.querySelector(`.live-activity-dropdown[data-type="${type}"] summary`)?.focus({preventScroll:true});
+}
+document.addEventListener('click',event=>{
+ const dropdown=document.querySelector('.live-activity-dropdown[open]');
+ if(dropdown&&!dropdown.contains(event.target))dropdown.open=false;
+});
+document.addEventListener('keydown',event=>{
+ if(event.key!=='Escape')return;
+ const dropdown=event.target.closest?.('.live-activity-dropdown[open]');
+ if(!dropdown)return;
+ event.preventDefault();
+ dropdown.open=false;
+ dropdown.querySelector('summary').focus({preventScroll:true});
+});
+
 function groupLiveCycles(intervals){
  const cycles=[];
  for(const entry of intervals){
@@ -1488,7 +1610,7 @@ function cycleDurationLabel(ms){
  return fmtM(ms).replace(' min','m');
 }
 function liveCycleSegment(entry,longest){
- const name=labelType(entry.type),time=cycleDurationLabel(entry.durationMs);
+ const name=liveIntervalLabel(entry),time=cycleDurationLabel(entry.durationMs);
  const style=`style="--segment-width:${entry.durationMs/longest*100}%"`;
  const content=`${icon(LIVE_ACTIVITY_ICONS[entry.type])}<span>${time}</span>`;
  if(entry.current){
@@ -1531,7 +1653,7 @@ function updateLiveCycleTimeline(elapsed){
  if(!active)return;
  const time=cycleDurationLabel(elapsed);
  active.lastElementChild.textContent=time;
- active.setAttribute('aria-label',`${labelType(draft.current.type)}, ${draft.current.running?'timing':'paused'}, ${time}`);
+ active.setAttribute('aria-label',`${liveIntervalLabel(draft.current)}, ${draft.current.running?'timing':'paused'}, ${time}`);
  const rows=[...active.closest('.live-cycle-list').children].map(row=>{
   const segments=[...row.querySelector('.live-cycle-track').children];
   const times=segments.map(segment=>segment===active?elapsed:Number(segment.dataset.duration));
@@ -1557,14 +1679,14 @@ function removeLiveCycleSegment(index){
 }
 function openTimerInfo(){updateSheetViewport();document.getElementById('timerInfoDialog').showModal()}
 function labelType(x){return {sauna:'Sauna',cold:'Cold plunge',rest:'Rest'}[x]||x}
-function intervalRow(x,i,source){return `<div class="interval-row" data-type="${x.type}"><div class="interval-icon ${x.type}">${icon(x.type==='sauna'?'flame':x.type==='cold'?'snow':'coffee')}</div><div class="interval-content"><strong>${labelType(x.type)}</strong><p>${x.temp!=null&&x.temp!==''?esc(x.temp)+'°F · ':''}${x.activity?.length?esc(x.activity.join(', ')):'Cycle '+(i+1)}</p></div><div class="interval-length">${fmtM(x.durationMs)}</div><button class="icon-btn" aria-label="Edit cycle" onclick="editInterval('${source}',${i})">${icon('edit')}</button><button class="icon-btn" aria-label="Remove cycle" onclick="removeInterval('${source}',${i})">${icon('trash')}</button></div>`}
+function intervalRow(x,i,source){return `<div class="interval-row" data-type="${x.type}"><div class="interval-icon ${x.type}">${icon(x.type==='sauna'?'flame':x.type==='cold'?'snow':'coffee')}</div><div class="interval-content"><strong>${liveIntervalLabel(x)}</strong><p>${x.temp!=null&&x.temp!==''?esc(x.temp)+'°F · ':''}${x.activity?.length?esc(x.activity.join(', ')):'Cycle '+(i+1)}</p></div><div class="interval-length">${fmtM(x.durationMs)}</div><button class="icon-btn" aria-label="Edit cycle" onclick="editInterval('${source}',${i})">${icon('edit')}</button><button class="icon-btn" aria-label="Remove cycle" onclick="removeInterval('${source}',${i})">${icon('trash')}</button></div>`}
 function syncSessionHeaderAction(){
  const area=document.getElementById('sessionHeaderAction');if(!area)return;
  area.innerHTML=sessionTab==='timer'&&guidedMode==='timer'&&!draft?.intention?`<button type="button" class="text-btn timer-intention-action" id="timerIntentionButton" aria-label="Set an intention" title="Set an intention" onclick="openIntention()">${icon('heart')}<span class="timer-intention-label">Set an intention</span></button>`:'';
 }
 function renderSessionArea(){syncSessionHeaderAction();syncSessionIndicators();captureTimerRippleMotion();const area=document.getElementById('sessionArea');if(!area)return;if(sessionTab==='timer'){area.setAttribute('role','tabpanel');area.setAttribute('aria-labelledby',guidedMode==='guided'?'guidedSessionTab':'liveSessionTab');area.removeAttribute('aria-label');area.innerHTML=`${guidedOtherSessionMarkup()}<div id="sessionExperience">${guidedMode==='guided'?guidedMarkup():timerMarkup()}</div>`}else{area.setAttribute('role','region');area.setAttribute('aria-label','Post-visit entry');area.removeAttribute('aria-labelledby');area.innerHTML=manualMarkup()}if(sessionTab==='timer'&&guidedMode==='timer')mountTimerRippleMotion();else pauseTimerRippleMotion()}
-function startInterval(type){if(visitIsEnded(draft)){openReflectModal();return}if(!['sauna','cold','rest'].includes(type))return;ensureLiveVisit();const now=Date.now();if(!visitHasStarted(draft)){draft.status='active';draft.date=localDate(new Date(now));draft.startedAt=now}if(draft.current)completeCurrent();draft.current={type,accumulated:0,startedAt:now,running:true};if(persistDraft())renderSessionArea()}
-function completeCurrent(){if(!draft?.current)return;let c=draft.current,ms=num(c.accumulated)+(c.running?Date.now()-c.startedAt:0);if(ms>0)draft.intervals.push({id:id(),type:c.type,durationMs:ms,temp:null,activity:[]});draft.current=null}
+function startInterval(type,method){if(visitIsEnded(draft)){openReflectModal();return}if(!['sauna','cold','rest'].includes(type))return;ensureLiveVisit();const now=Date.now();if(!visitHasStarted(draft)){draft.status='active';draft.date=localDate(new Date(now));draft.startedAt=now}if(draft.current)completeCurrent();draft.current={type,...(method?{method}:{}),accumulated:0,startedAt:now,running:true};if(persistDraft())renderSessionArea()}
+function completeCurrent(){if(!draft?.current)return;let c=draft.current,ms=num(c.accumulated)+(c.running?Date.now()-c.startedAt:0);if(ms>0)draft.intervals.push({id:id(),type:c.type,...(c.method?{method:c.method}:{}),durationMs:ms,temp:null,activity:[]});draft.current=null}
 function pauseResume(){if(!draft?.current)return;let c=draft.current;if(c.running){c.accumulated+=Math.max(0,Date.now()-c.startedAt);c.running=false}else{c.startedAt=Date.now();c.running=true}persistDraft();renderSessionArea()}
 function finishLive(){
  if(!draft)return;if(visitIsEnded(draft)){openReflectModal();return}
@@ -1590,7 +1712,7 @@ function activityMenu(id,type,selected=[]){const options=[...new Set([...activit
 function updateActivitySummary(id){const menu=document.getElementById(id),selected=selectedActivities(id);menu.querySelector('.activity-summary').textContent=selected.length?selected.join(', '):'Choose activities'}
 function editInterval(source,i){let list=source==='live'?draft.intervals:manualIntervals,x=list[i];const body=`<div class="fields-2"><div class="field"><label for="editMinutes">Duration (minutes)</label><input id="editMinutes" type="number" min="${source==='live'?'0':'0.1'}" step="${source==='live'?'any':'0.1'}" value="${source==='live'?x.durationMs/60000:(x.durationMs/60000).toFixed(2)}"/></div><div class="field" ${x.type==='rest'?'hidden':''}><label for="editTemp">Temperature °F (optional)</label><input id="editTemp" type="number" value="${x.temp??(source==='live'?'':x.type==='sauna'?180:x.type==='cold'?54:'')}"/></div></div><div class="field"><label>Activities (optional)</label>${activityMenu('editActivity',x.type,x.activity||[])}</div>`;const save=`<button class="btn" onclick="saveIntervalEdit('${source}',${i})">Save changes</button>`,cancel='<button class="btn btn-outline" onclick="closeModal()">Cancel</button>';
  if(source==='live'){
-  modal(`Edit ${labelType(x.type).toLowerCase()} session`,body,`<div class="dialog-button-bar">${save}${cancel}<button class="btn btn-danger live-cycle-remove" onclick="removeLiveCycleSegment(${i})">Remove session</button></div>`);
+  modal(`Edit ${liveIntervalLabel(x).toLowerCase()} session`,body,`<div class="dialog-button-bar">${save}${cancel}<button class="btn btn-danger live-cycle-remove" onclick="removeLiveCycleSegment(${i})">Remove session</button></div>`);
  }else modal('Edit cycle',body,cancel+save)}
 function saveIntervalEdit(source,i){let m=Number(document.getElementById('editMinutes').value),t=document.getElementById('editTemp').value,a=selectedActivities('editActivity');if(!Number.isFinite(m)||m<=0||m>1440){toast('Enter a duration between 0 and 1,440 minutes.');return}let list=source==='live'?draft.intervals:manualIntervals;list[i]={...list[i],durationMs:Math.round(m*60000),temp:list[i].type==='rest'||t===''?null:Number(t),activity:a};if(source==='live'&&!persistDraft()){toast('Could not save this session. Try again.');return}closeModal();renderSessionArea();if(source==='live')document.querySelector(`.live-cycle-segment[data-session-index="${i}"]`)?.focus({preventScroll:true})}
 let manualIntention='',manualIntentionResponse=null;
@@ -1616,7 +1738,7 @@ function visitMoodMarkup(v){
  const delta=valid(v.moodBefore)&&valid(v.moodAfter)?v.moodAfter-v.moodBefore:null;
  return `<div class="visit-moods"${delta===null?'':` data-mood-delta="${delta}"`}>${card(v.moodBefore,'before')}${card(v.moodAfter,'after')}${delta===null?'':`<span class="sr-only">Mood change: ${delta>0?'+':''}${delta} points.</span>`}</div>`;
 }
-function openVisit(vid){let v=db.visits.find(x=>x.id===vid);if(!v)return;modal(pretty(v.date,{weekday:'long',month:'long',day:'numeric',year:'numeric'}),`${v.ritual&&OloRituals.validRecord(v.ritual)?guidedSummaryMarkup(v.ritual):''}${v.intention?`<div class="notice visit-detail-intention"><strong>Your intention</strong><p class="intention-text">${esc(v.intention)}</p>${v.intentionResponse?`<p class="small">Did your visit support your intention? <strong>${esc(v.intentionResponse)}</strong></p>`:''}</div>`:''}<div class="section-head visit-detail-sessions-heading"><h3>Sessions</h3></div><div class="interval-list visit-detail-intervals ${appearance().sessionLayout||'compact'}">${v.intervals.map(x=>`<div class="interval-row" data-type="${x.type}"><div class="interval-icon ${x.type}">${icon(x.type==='sauna'?'flame':x.type==='cold'?'snow':'coffee')}</div><div class="interval-content"><strong>${labelType(x.type)}</strong><p>${x.temp!=null?x.temp+'°F · ':''}${esc(x.activity?.join(', ')||'')}</p></div><div class="interval-length">${fmtM(x.durationMs)}</div></div>`).join('')}</div><div class="hr"></div>${visitMoodMarkup(v)}${v.notes?`<section class="visit-detail-notes" aria-labelledby="visitNotesTitle"><h3 id="visitNotesTitle">Notes</h3><p class="small muted">${esc(v.notes)}</p></section>`:''}`,`<button class="btn btn-outline" onclick="deleteVisit('${v.id}')">${icon('trash')} Delete</button><button class="btn btn-outline" onclick="closeModal();editVisit('${v.id}')">${icon('edit')} Edit</button><button class="btn" onclick="closeModal()">Close</button>`)}
+function openVisit(vid){let v=db.visits.find(x=>x.id===vid);if(!v)return;modal(pretty(v.date,{weekday:'long',month:'long',day:'numeric',year:'numeric'}),`${v.ritual&&OloRituals.validRecord(v.ritual)?guidedSummaryMarkup(v.ritual):''}${v.intention?`<div class="notice visit-detail-intention"><strong>Your intention</strong><p class="intention-text">${esc(v.intention)}</p>${v.intentionResponse?`<p class="small">Did your visit support your intention? <strong>${esc(v.intentionResponse)}</strong></p>`:''}</div>`:''}<div class="section-head visit-detail-sessions-heading"><h3>Sessions</h3></div><div class="interval-list visit-detail-intervals ${appearance().sessionLayout||'compact'}">${v.intervals.map(x=>`<div class="interval-row" data-type="${x.type}"><div class="interval-icon ${x.type}">${icon(x.type==='sauna'?'flame':x.type==='cold'?'snow':'coffee')}</div><div class="interval-content"><strong>${liveIntervalLabel(x)}</strong><p>${x.temp!=null?x.temp+'°F · ':''}${esc(x.activity?.join(', ')||'')}</p></div><div class="interval-length">${fmtM(x.durationMs)}</div></div>`).join('')}</div><div class="hr"></div>${visitMoodMarkup(v)}${v.notes?`<section class="visit-detail-notes" aria-labelledby="visitNotesTitle"><h3 id="visitNotesTitle">Notes</h3><p class="small muted">${esc(v.notes)}</p></section>`:''}`,`<button class="btn btn-outline" onclick="deleteVisit('${v.id}')">${icon('trash')} Delete</button><button class="btn btn-outline" onclick="closeModal();editVisit('${v.id}')">${icon('edit')} Edit</button><button class="btn" onclick="closeModal()">Close</button>`)}
 function editVisit(vid){let v=db.visits.find(x=>x.id===vid);if(!v)return;if(v.ritual){editGuidedVisit(vid);return;}resetManual();journalEditingId=vid;manualDate=v.date;manualIntervals=JSON.parse(JSON.stringify(v.intervals));manualMoodBefore=v.moodBefore??null;manualMoodAfter=v.moodAfter??null;manualNotes=v.notes||'';manualTags=v.tags||[];manualIntention=v.intention||'';manualIntentionResponse=v.intentionResponse||null;manualMode='detailed';sessionTab='manual';nav('journal')}
 function deleteVisit(vid){if(!confirm('Delete this visit permanently?'))return;db.visits=db.visits.filter(x=>x.id!==vid);if(persist()){closeModal();toast('Visit deleted.');renderPage()}}
 function visitGoalProgress(start,end,period,goal,visits){const days=Math.max(0,Math.round((Date.UTC(...end.split('-').map((n,i)=>Number(n)-(i===1?1:0)))-Date.UTC(...start.split('-').map((n,i)=>Number(n)-(i===1?1:0))))/86400000)+1),target=period==='week'?goal:Math.ceil(days*goal/7),completed=visitDays(visits);return {target,completed,percent:target?Math.min(100,Math.round(completed/target*100)):0}}
@@ -1854,13 +1976,13 @@ function switchOwner(owner){
  pendingBackup=null;photoDraft=null;clearAvatar();reflectionMemory=null;resetManual(false);sessionTab='timer';restoreManualDraft();guidedRestoreContext();
  document.getElementById('intentionDialog')?.close();intentionEditor=null;closeModal();nav('home');renderAccountControl();renderSyncStatus();
 }
-function signedIn(){return !!(activeOwner&&cloud.session?.access_token&&cloud.userId===activeOwner)}
-function authExpired(error){return error?.status===401||['refresh_token_not_found','refresh_token_already_used','session_not_found','bad_jwt'].includes(error?.code)}
+function signedIn(){return !!(sessionVerified&&!sessionNeedsAuth&&!recoverySession&&activeOwner&&cloud.session?.access_token&&cloud.userId===activeOwner)}
+function authExpired(error){return error?.status===401||['refresh_token_not_found','refresh_token_already_used','session_not_found','session_expired','bad_jwt'].includes(error?.code)}
 function assertAccount(epoch,owner){if(epoch!==accountEpoch||owner!==activeOwner)throw Object.assign(Error('Account changed.'),{name:'AbortError'})}
-async function accountLock(name,fn){
- if(navigator.locks?.request)return navigator.locks.request('olo-'+name,fn);
+async function accountLock(name,fn,signal){
+ if(navigator.locks?.request)return signal?navigator.locks.request('olo-'+name,{signal},fn):navigator.locks.request('olo-'+name,fn);
  // Token rotation is unsafe across tabs without a shared lock. Retain all work.
- if(name==='auth')throw Error('This browser cannot safely renew your session. Sign in again to resume sync.');
+ if(name==='auth')throw Object.assign(Error('Sign in again to resume sync on this browser.'),{code:'refresh_lock_unavailable'});
  return fn();
 }
 async function cloudRequest(path,options={}){
@@ -1872,7 +1994,7 @@ async function cloudRequest(path,options={}){
  if(!res.ok)throw Object.assign(Error(payload?.msg||payload?.error_description||payload?.message||'Request failed. Please try again.'),{status:res.status,code:payload?.code||payload?.error_code});
  return payload;
 }
-async function validSession(rejectedToken=null){
+async function validSession(rejectedToken=null,signal=accountAbort?.signal){
  if(!cloud.session?.access_token)throw Object.assign(Error('Sign in to resume sync.'),{status:401});
  if(cloud.session.expires_at>Date.now()+60000&&cloud.session.access_token!==rejectedToken)return;
  const epoch=accountEpoch,owner=activeOwner;
@@ -1880,20 +2002,20 @@ async function validSession(rejectedToken=null){
   assertAccount(epoch,owner);const latest=sharedCloud();
   if(!latest.session||latest.userId!==cloud.userId)throw Object.assign(Error('Sign in to resume sync.'),{status:401});
   cloud=latest;if(cloud.session.expires_at>Date.now()+60000&&cloud.session.access_token!==rejectedToken)return;
-  const r=await cloudRequest('/auth/v1/token?grant_type=refresh_token',{method:'POST',auth:false,body:{refresh_token:cloud.session.refresh_token},signal:accountAbort?.signal});
+  const r=await cloudRequest('/auth/v1/token?grant_type=refresh_token',{method:'POST',auth:false,body:{refresh_token:cloud.session.refresh_token},signal});
   assertAccount(epoch,owner);cloud.session=sessionFrom(r);saveSession();
- });
+ },signal);
 }
 function sessionFrom(r){if(!r?.access_token||!r.refresh_token)throw Error('The sign-in service returned an incomplete session.');return {access_token:r.access_token,refresh_token:r.refresh_token,expires_at:Date.now()+(r.expires_in||3600)*1000}}
-async function cloudUser(){
+async function cloudUser(signal=accountAbort?.signal){
  const epoch=accountEpoch,owner=activeOwner,token=cloud.session?.access_token;
- const request=()=>cloudRequest('/auth/v1/user',{signal:accountAbort?.signal});
+ const request=()=>cloudRequest('/auth/v1/user',{signal});
  let user;
  try{user=await request()}
  catch(error){
   if(error.status!==401||!token)throw error;
   assertAccount(epoch,owner);
-  await validSession(token);
+  await validSession(token,signal);
   assertAccount(epoch,owner);
   user=await request();
  }
@@ -1947,6 +2069,7 @@ function adoptMerged(x,acknowledged=false){
 function syncStatusText(){
  if(navigator.onLine===false)return 'Offline · Changes saved on this device';
  if(sessionNeedsAuth)return 'Sign in to resume sync';
+ if(cloud.session&&!sessionVerified&&syncError)return 'Couldn’t restore session · Retry';
  if(!signedIn())return 'Saved on this device';
  if(syncing)return 'Saving…';if(syncError)return 'Couldn’t sync · Retry';
  if(cloudMeta.pending||!cloudMeta.lastSyncAt)return 'Changes waiting to sync';
@@ -1974,10 +2097,16 @@ async function syncCloud(manual=false){
     }catch(e){if(e.status===409)continue;throw e}
    }throw Error('Your changes are safe. Another device is editing; retry sync.');
   });
- }catch(e){if(e.name!=='AbortError'&&epoch===accountEpoch){if(authExpired(e)){sessionNeedsAuth=true;accountEpoch++;accountAbort?.abort();}else syncError=e instanceof TypeError?'Connection unavailable. Your changes are saved on this device.':e.message;}}
+ }catch(e){if(e.name!=='AbortError'&&epoch===accountEpoch){if(authExpired(e)||e.code==='refresh_lock_unavailable'){sessionNeedsAuth=true;sessionVerified=false;accountEpoch++;accountAbort?.abort();accountAbort=new AbortController();renderAccountControl();}else syncError=e instanceof TypeError?'Connection unavailable. Your changes are saved on this device.':e.message;}}
  finally{syncing=false;renderSyncStatus();if(syncPending){syncPending=false;scheduleCloudSync()}}
 }
-function showSyncDetails(){const conflicts=db.visits.filter(v=>v.conflictOf).length+(db.plannedVisits||[]).filter(v=>v.conflictOf).length;openAccountDialog('sync',`<p>${esc(syncStatusText())}</p>${syncError?`<p role="alert">${esc(syncError)}</p>`:''}<p class="small muted">${signedIn()?'Your visits and preferences synchronize automatically. Unfinished timers and drafts stay on this device.':'Your journal is saved on this device. Sign in to use your account journal across devices.'}</p>${!signedIn()?'<button type="button" class="text-btn" onclick="accountSettings()">Device preferences</button>':''}${conflicts?`<p class="notice">${conflicts} conflicting version${conflicts===1?' was':'s were'} preserved as separate visits or plans. Review them before removing a version.</p>`:''}`,signedIn()?authActions('Sync now','retrySync()','Done'):authActions('Sign In',"showAuth('signin')",'Done'));}
+function showSyncDetails(){
+ const connected=signedIn(),conflicts=db.visits.filter(v=>v.conflictOf).length+(db.plannedVisits||[]).filter(v=>v.conflictOf).length;
+ const actions=connected?authActions('Sync now','retrySync()','Done'):
+  cloud.session&&!sessionNeedsAuth?authActions('Retry connection','closeAccountDialog();initializeAccount()','Sign In',"showAuth('signin')"):
+  authActions('Sign In',"showAuth('signin')",'Done');
+ openAccountDialog('sync',`<p>${esc(syncStatusText())}</p>${syncError?`<p role="alert">${esc(syncError)}</p>`:''}<p class="small muted">${connected?'Your visits and preferences synchronize automatically. Unfinished timers and drafts stay on this device.':'Your journal is saved on this device. Sign in to use your account journal across devices.'}</p>${!connected?'<button type="button" class="text-btn" onclick="accountSettings()">Device preferences</button>':''}${!connected&&cloud.session?'<button type="button" class="text-btn" onclick="cloudSignOut()">Sign out</button>':''}${connected&&guestJournalToCopy()?'<button type="button" class="text-btn" onclick="offerGuestJournal()">Copy device journal into this account</button>':''}${conflicts?`<p class="notice">${conflicts} conflicting version${conflicts===1?' was':'s were'} preserved as separate visits or plans. Review them before removing a version.</p>`:''}`,actions);
+}
 function retrySync(){closeAccountDialog();syncCloud(true)}
 function clearAvatar(){if(avatarURL)URL.revokeObjectURL(avatarURL);avatarURL=null;avatarPath=null}
 function avatarMarkup(small=false){
@@ -1988,72 +2117,217 @@ function avatarMarkup(small=false){
 function renderAccountControl(){if(avatarPath&&avatarPath!==db.profile.avatarPath)clearAvatar();const el=document.getElementById('accountControl'),firstName=typeof db.profile.name==='string'?db.profile.name.trim().split(/\s+/)[0]:'',label=signedIn()?(firstName?`Hi, ${firstName}`:'Hi there'):'Sign In';if(el){el.innerHTML=avatarMarkup(true);el.setAttribute('aria-label',signedIn()?`${label}. Open account`:'Sign In');el.title=signedIn()?`${label} · Account`:'Sign In'};const picture=document.getElementById('profilePicture');if(picture)picture.innerHTML=avatarMarkup();const person=authScene==='account'&&document.getElementById('accountDialog')?.querySelector('.account-person .account-avatar');if(person)person.outerHTML=avatarMarkup()}
 function profilePictureMarkup(){return `<div class="account-person"><span id="profilePicture">${avatarMarkup()}</span><div><p class="small">Profile picture</p><button type="button" class="text-btn" onclick="${signedIn()?'showPhotoEditor()':"showAuth('signin')"}">${db.profile.avatarPath?'Change picture':'Add a picture'}</button></div></div>`}
 function accountSettings(){closeAccountDialog();nav('profile')}
-function showAccount(){if(!signedIn()){showAuth('signin');return}openAccountDialog('account',`<div class="account-person">${avatarMarkup()}<p class="account-email">${esc(cloud.email||'')}</p></div><div class="account-menu"><button type="button" onclick="accountSettings()">${icon('user')} Settings</button><button type="button" onclick="showAuth('change')">${icon('key')} Change password</button><button type="button" onclick="cloudSignOut()">${icon('logout')} Sign out</button></div>`,'');}
+function showAccount(){if(!signedIn()){showAuth('signin');return}openAccountDialog('account',`<div class="account-person">${avatarMarkup()}<p class="account-email">${esc(cloud.email||'')}</p></div><div class="account-menu"><button type="button" onclick="accountSettings()">${icon('user')} Settings</button><button type="button" onclick="showLinkedSignIn()">${icon('key')} Link a sign-in method</button><button type="button" onclick="showAuth('change')">${icon('key')} Change password</button><button type="button" onclick="cloudSignOut()">${icon('logout')} Sign out</button></div>`,'');}
 function authActions(primary,action,secondary='Cancel',secondaryAction='closeAccountDialog()'){return `<div class="account-actions"><button type="button" class="btn" onclick="${action}">${primary}</button><button type="button" class="btn btn-outline" onclick="${secondaryAction}">${secondary}</button></div>`}
+// A future business profile can supply presentation values through this view.
+// Authentication providers, account identity and storage are independent of the profile.
+const defaultAuthBrand=Object.freeze({
+ name:'Ølo Notes',logo:null,
+ landscape:'./assets/welcome-landscape.webp',landscapeViewBox:'96 500 832 970',landscapeWidth:1024,landscapeHeight:1536,
+ colors:Object.freeze({sky:'var(--sand)',surface:'var(--paper)',ink:'var(--pine)',action:'var(--pine)',actionText:'white'}),
+ messaging:Object.freeze({
+  tagline:'The art of feeling well',
+  entryTitle:'Begin your wellness journey.',
+  entryDescription:'Track sauna and cold-plunge sessions, reflect on how you feel, and build rituals that support your well-being.'
+ }),
+ legal:Object.freeze({termsUrl:null,privacyUrl:null}),
+ onboarding:Object.freeze({offerOnFirstLaunch:true,continueLabel:'Continue without an account'})
+});
+let authBrand=defaultAuthBrand;
+const authEntryScenes=new Set(['entry','signin','signup','reset','sent','verify','newpassword','invalid','callbackerror','socialerror']);
+function authEntryMarkup(title,body,actions,profile,welcome){
+ const brand={...defaultAuthBrand,...profile};
+ const wordmark=brand.logo?`<img src="${esc(brand.logo)}" alt="${esc(brand.name)}">`:`<span class="auth-wordmark">${esc(brand.name)}</span>`;
+ const tagline=brand.messaging?.tagline??defaultAuthBrand.messaging.tagline;
+ return `<div class="auth-entry-layout"><div class="auth-landscape" aria-hidden="true"><svg viewBox="${esc(brand.landscapeViewBox)}" preserveAspectRatio="xMidYMid slice" focusable="false"><image href="${esc(brand.landscape)}" width="${esc(brand.landscapeWidth)}" height="${esc(brand.landscapeHeight)}"></image></svg></div><div class="auth-entry-content"><div class="auth-identity">${wordmark}${welcome&&tagline?`<span class="auth-tagline">${esc(tagline)}</span>`:''}</div><section class="auth-card" aria-labelledby="accountTitle"><h1 id="accountTitle" tabindex="-1">${esc(title)}</h1>${body}${welcome?'':'<p id="authError" class="account-error" role="alert"></p>'}${actions}</section></div></div>`;
+}
 function openAccountDialog(scene,body,actions=''){
  const dialog=document.getElementById('accountDialog');if(!dialog)return;
  if(!dialog.open)accountReturnFocus=document.activeElement;
- authScene=scene;const titles={signin:'Sign In',signup:'Create account',reset:'Reset your password',sent:'Check your inbox',verify:'Confirm your email',newpassword:'Choose a new password',change:'Change password',account:'Your account',photo:'Profile picture',sync:'Your journal',guest:'Keep your device journal?',invalid:'This link has expired',callbackerror:'Couldn’t verify this link'};
- dialog.innerHTML=`<div class="section-head"><h2 id="accountTitle">${titles[scene]||'Your account'}</h2><button type="button" class="icon-btn" aria-label="Close dialog" onclick="closeAccountDialog()">${icon('close')}</button></div>${body}<p id="authError" class="small account-error" role="alert"></p>${actions}`;
+ authScene=scene;const titles={signin:'Sign In',signup:'Create account',reset:'Reset your password',sent:'Check your inbox',verify:'Confirm your email',newpassword:'Choose a new password',change:'Change password',account:'Your account',link:'Link a sign-in method',photo:'Profile picture',sync:'Your journal',guest:'Keep your device journal?',invalid:'This link has expired',callbackerror:'Couldn’t verify this link',socialerror:'Sign-in interrupted'};
+ const welcome=scene==='entry',entry=authEntryScenes.has(scene);
+ const title=welcome?(authBrand.messaging?.entryTitle??defaultAuthBrand.messaging.entryTitle):titles[scene]||'Your account';
+ dialog.classList.toggle('auth-entry',entry);
+ dialog.classList.toggle('auth-welcome',welcome);
+ if(entry){
+  closeWelcome();
+  const colors={...defaultAuthBrand.colors,...authBrand.colors};
+  for(const [property,color] of Object.entries({sky:colors.sky,surface:colors.surface,ink:colors.ink,action:colors.action,'action-text':colors.actionText}))dialog.style.setProperty('--auth-'+property,color);
+ }
+ dialog.innerHTML=entry?authEntryMarkup(title,body,actions,authBrand,welcome):`<div class="section-head"><h2 id="accountTitle">${title}</h2><button type="button" class="icon-btn" aria-label="Close dialog" onclick="closeAccountDialog()">${icon('close')}</button></div>${body}<p id="authError" class="small account-error" role="alert"></p>${actions}`;
  dialog.oncancel=e=>{e.preventDefault();closeAccountDialog()};dialog.onclose=()=>{disposePhotoDraft();authBusy=false};
- if(!dialog.open)dialog.showModal();dialog.querySelector('input:not([type="hidden"]),button')?.focus();
+ if(!dialog.open)dialog.showModal();
+ if(entry)dialog.scrollTop=0;
+ dialog.querySelector(entry?'#accountTitle':'input:not([type="hidden"]),button')?.focus({preventScroll:true});
 }
-function closeAccountDialog(){if(authBusy)return;if(recoverySession){cancelRecovery();return;}const d=document.getElementById('accountDialog');d?.close();disposePhotoDraft();accountReturnFocus?.isConnected&&accountReturnFocus.focus({preventScroll:true});}
+function closeAccountDialog(entered=false){if(authBusy)return;if(recoverySession){cancelRecovery();return;}const d=document.getElementById('accountDialog');if(!entered&&d?.open&&authEntryScenes.has(authScene))rememberDeviceEntry();if(authScene==='socialerror')pendingSocialCallback=null;d?.close();disposePhotoDraft();if(accountReturnFocus?.isConnected)accountReturnFocus.focus({preventScroll:true});}
+function rememberDeviceEntry(){try{localStorage.setItem('olo-auth-entry-visited','1')}catch{}}
 function authEmail(){return `<div class="field"><label for="authEmail">Email address</label><input id="authEmail" name="email" type="email" autocomplete="username" inputmode="email" required maxlength="254" value="${esc(authEmailValue)}" placeholder="you@example.com"></div>`}
 function authPassword(newPassword=false,id='authPassword',label='Password'){return `<div class="field"><label for="${id}">${label}</label><div class="account-password"><input id="${id}" name="${id}" type="password" autocomplete="${newPassword?'new-password':'current-password'}" required ${newPassword?'minlength="12"':''} maxlength="256"><button type="button" class="text-btn" aria-controls="${id}" aria-pressed="false" onclick="togglePassword('${id}',this)">Show</button></div></div>`}
 function togglePassword(id,button){const el=document.getElementById(id);el.type=el.type==='password'?'text':'password';button.textContent=el.type==='password'?'Show':'Hide';button.setAttribute('aria-pressed',String(el.type==='text'))}
+function deviceEntryAction(){
+ const label=activeOwner?'Continue with this device’s journal':authBrand.onboarding?.continueLabel??defaultAuthBrand.onboarding.continueLabel;
+ return `<p class="auth-continue"><button type="button" class="text-btn" onclick="closeAccountDialog()">${esc(label)}</button></p>`;
+}
+function authConnectionMessage(){
+ if(sessionNeedsAuth)return 'Your session ended. Sign in to resume cloud sync.';
+ return navigator.onLine===false?'You’re offline. You can still use the journal on this device.':'';
+}
+function showAuthEntry(){
+ if(authBusy)return;
+ const description=authBrand.messaging?.entryDescription??defaultAuthBrand.messaging.entryDescription;
+ const {termsUrl,privacyUrl}=authBrand.legal??defaultAuthBrand.legal;
+ const legal=termsUrl&&privacyUrl?`<p class="auth-legal">By continuing, you agree to our<br><a href="${esc(termsUrl)}" target="_blank" rel="noopener">Terms of Use</a> and <a href="${esc(privacyUrl)}" target="_blank" rel="noopener">Privacy Policy</a>.</p>`:'';
+ openAccountDialog('entry',`<p class="auth-description">${esc(description)}</p>
+ <div class="auth-welcome-options">
+  ${providerButtons()}
+  <p id="authError" class="account-error" role="alert"></p>
+  <div class="auth-divider">or</div>
+  <button type="button" class="btn btn-outline auth-email-option" onclick="showAuth('signup')"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="5" width="20" height="14" rx="1"/><path d="m3 6 9 7 9-7"/></svg> Sign up with email</button>
+  <p class="auth-create">Already have an account? <button type="button" class="text-btn" onclick="showAuth('signin')">Sign in</button></p>
+  ${legal}${deviceEntryAction()}
+  <p class="auth-status" role="status">${esc(authConnectionMessage())}</p>
+ </div>`);
+}
 function showAuth(scene='signin'){
  if(authBusy)return;if(scene==='signin'&&recoverySession){cancelRecovery();return;}authEmailValue=document.getElementById('authEmail')?.value||authEmailValue;
+ if(authScene==='socialerror')pendingSocialCallback=null;
  const primary={signin:'Sign In',signup:'Create account',reset:'Send reset link',change:'Save password',newpassword:'Save password'}[scene];
- const intro={signup:'Your journal and preferences, together across devices.',reset:'Enter your email and we’ll send you a link to choose a new password.',change:'Choose a new password for your account.',newpassword:'Set a new password for your Ølo Notes account.'}[scene];
+ const intro={reset:'Enter your email and we’ll send you a link to choose a new password.',change:'Choose a new password for your account.',newpassword:'Set a new password for your account.'}[scene];
  const fields=(scene==='signup'?'<div class="field"><label for="authName">Your name (optional)</label><input id="authName" name="name" autocomplete="name" maxlength="80"></div>':'')+(['signin','signup','reset'].includes(scene)?authEmail():'')+(scene==='reset'?'':authPassword(scene!=='signin'));
- openAccountDialog(scene,`${intro?`<p class="small muted">${intro}</p>`:''}<form id="authForm" onsubmit="event.preventDefault();submitAuth('${scene}')">${fields}${scene==='signin'?'<button type="button" class="text-btn auth-forgot" onclick="showAuth(\'reset\')">Forgot password?</button>':''}${['signup','newpassword','change'].includes(scene)?'<p class="input-help">Use at least 12 characters.</p>':''}<p id="authInlineError" class="small account-error" role="alert"></p><div class="account-actions"><button type="submit" class="btn" id="authSubmit">${primary}</button><button type="button" class="btn btn-outline" onclick="${scene==='signin'?'closeAccountDialog()':"showAuth('signin')"}">${scene==='signin'?'Cancel':'Back to sign in'}</button></div></form>${scene==='signin'?'<div class="auth-create">New to Ølo Notes? <button type="button" class="text-btn" onclick="showAuth(\'signup\')">Create account</button></div><p class="input-help auth-session-note">You’ll stay signed in for up to 30 days on this device.</p>':''}`);
+ const signIn=scene==='signin',signUp=scene==='signup',entryChoice=signIn||signUp;
+ const backAction=signUp?'showAuthEntry()':scene==='change'?'showAccount()':"showAuth('signin')";
+ const backLabel=signUp?'Back to sign-up options':scene==='change'?'Back to account':'Back to sign in';
+ openAccountDialog(scene,`${intro?`<p class="auth-description">${esc(intro)}</p>`:''}${entryChoice?`<p class="auth-description auth-status" role="status">${esc(authConnectionMessage())}</p>`:''}<form id="authForm" onsubmit="event.preventDefault();submitAuth('${scene}')">${signIn?`${providerButtons()}<div class="auth-divider">or use email</div>`:''}${fields}${signIn?'<button type="button" class="text-btn auth-forgot" onclick="showAuth(\'reset\')">Forgot password?</button>':''}${['signup','newpassword','change'].includes(scene)?'<p class="input-help">Use at least 12 characters.</p>':''}<p id="authInlineError" class="small account-error" role="alert"></p><div class="account-actions"><button type="submit" class="btn" id="authSubmit">${primary}</button>${signIn?'':`<button type="button" class="btn btn-outline" onclick="${backAction}">${backLabel}</button>`}</div></form>${entryChoice?`<p class="auth-create">${signIn?`New to ${esc(authBrand.name)}? <button type="button" class="text-btn" onclick="showAuthEntry()">Create account</button>`:'Already have an account? <button type="button" class="text-btn" onclick="showAuth(\'signin\')">Sign in</button>'}</p>${deviceEntryAction()}`:''}`);
 }
-function authFailure(e){if(navigator.onLine===false||e instanceof TypeError)return 'We couldn’t connect. Check your connection and try again.';if(e.status===429)return 'Please wait a minute before trying again.';if(e.code==='email_not_confirmed')return 'Confirm your email before signing in. You can resend the confirmation below.';if(e.status===400&&authScene==='signin')return 'The email or password wasn’t accepted. Please try again.';return e.message||'Something went wrong. Please try again.'}
+function authFailure(e){if(navigator.onLine===false||e instanceof TypeError||e.name==='TimeoutError')return 'We couldn’t connect. Check your connection and try again.';if(e.status===429)return 'Please wait a minute before trying again.';if(e.code==='email_not_confirmed')return 'Confirm your email before signing in. You can resend the confirmation below.';if(e.status===400&&authScene==='signin')return 'The email or password wasn’t accepted. Please try again.';return e.message||'Something went wrong. Please try again.'}
 function setAuthBusy(value){authBusy=value;const f=document.getElementById('authForm');if(f){f.setAttribute('aria-busy',String(value));f.querySelectorAll('button,input').forEach(el=>el.disabled=value)}const b=document.getElementById('authSubmit');if(b){if(value){b.dataset.label=b.textContent;b.textContent='Please wait…'}else b.textContent=b.dataset.label||b.textContent}}
 function authRedirect(){return location.origin+location.pathname+'?olo-auth=callback'}
+const socialProviders=Object.freeze({apple:'Apple',google:'Google'});
+const SOCIAL_FLOW_KEY='olo-auth-pkce-v1';
+function providerButtons(link=false){
+ return `<div class="auth-providers">${Object.entries(socialProviders).map(([id,label])=>`<button type="button" class="btn btn-outline" onclick="startSocialAuth('${id}',${link})">${link?'':`<span class="auth-provider-logo ${id}"><img src="./assets/auth-${id}.png" alt=""></span>`}${link?'Link':'Continue with'} ${label}</button>`).join('')}</div>`;
+}
+function showLinkedSignIn(){
+ if(!signedIn()||authBusy)return;
+ openAccountDialog('link',`<p>Connect Apple or Google to the journal you’re signed in to. Use this option if the provider uses a different email, including Apple’s Hide My Email.</p>${providerButtons(true)}`,authActions('Back to account','showAccount()','Done'));
+}
+function authTimeout(){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(new DOMException('Connection timed out','TimeoutError')),8000);
+ return {signal:controller.signal,done:()=>clearTimeout(timer)};
+}
+function socialFailure(error,link=false){
+ const code=error?.code;
+ if(code==='access_denied'||code==='user_cancelled_authorize')return link?'Linking was canceled. Your current sign-in still works.':'Sign-in was canceled. Choose a method to try again.';
+ if(code==='provider_disabled'||code==='provider_not_enabled')return 'This sign-in method isn’t available yet. Choose another method.';
+ if(code==='manual_linking_disabled')return 'Account linking isn’t available yet. Use your existing sign-in method.';
+ if(['identity_already_exists','identity_already_linked','email_exists'].includes(code))return 'This sign-in method is already connected to an account. Use the existing sign-in for your journal.';
+ if(code==='oauth_context_missing')return 'This sign-in has expired or opened in a different browser. Start again in the app or browser where you want to use your journal.';
+ if(navigator.onLine===false||error?.name==='TimeoutError'||error instanceof TypeError)return 'We couldn’t connect. Your journal is saved on this device. Check your connection and try again.';
+ if(error?.status===429)return 'Please wait a minute before trying again.';
+ if(link&&authExpired(error))return 'Sign in again before linking a new method.';
+ return link?'We couldn’t link this sign-in method. Your current sign-in still works.':'We couldn’t complete sign-in. Try again or choose another method.';
+}
+const pkceString=bytes=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function startSocialAuth(provider,link=false){
+ if(authBusy||restoringAccount||!Object.hasOwn(socialProviders,provider)||link&&!signedIn())return;
+ const epoch=accountEpoch,owner=activeOwner,timeout=authTimeout();
+ const root=document.getElementById('accountDialog'),buttons=[...root.querySelectorAll('button')];
+ const status=root.querySelector('#authError');
+ let leaving=false;
+ authBusy=true;buttons.forEach(button=>button.disabled=true);
+ status.textContent='Connecting to '+socialProviders[provider]+'…';
+ try{
+  if(navigator.onLine===false)throw new TypeError('Offline');
+  const settings=await cloudRequest('/auth/v1/settings',{auth:false,signal:timeout.signal});
+  if(settings?.external?.[provider]===false)throw Object.assign(Error('Provider disabled'),{code:'provider_disabled'});
+  const verifier=pkceString(crypto.getRandomValues(new Uint8Array(32)));
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier));
+  const params=new URLSearchParams({provider,redirect_to:location.origin+location.pathname+'?olo-auth=social',code_challenge:pkceString(new Uint8Array(digest)),code_challenge_method:'s256'});
+  let destination=cloud.url+'/auth/v1/authorize?'+params;
+  if(link){
+   await validSession(null,timeout.signal);assertAccount(epoch,owner);
+   params.set('skip_http_redirect','true');
+   const response=await cloudRequest('/auth/v1/user/identities/authorize?'+params,{signal:timeout.signal});
+   const url=new URL(response?.url);
+   const expectedHost=provider==='apple'?'appleid.apple.com':'accounts.google.com';
+   if(url.protocol!=='https:'||url.host!==expectedHost||url.username||url.password)throw Error('Unexpected provider redirect.');
+   destination=url.href;
+  }
+  assertAccount(epoch,owner);
+  sessionStorage.setItem(SOCIAL_FLOW_KEY,JSON.stringify({provider,verifier,linkOwner:link?owner:null,started:Date.now()}));
+  location.assign(destination);leaving=true;
+ }catch(error){status.textContent=socialFailure(error,link)}
+ finally{timeout.done();if(!leaving){authBusy=false;buttons.forEach(button=>button.disabled=false)}}
+}
+window.addEventListener('pageshow',event=>{
+ if(!event.persisted||!authBusy)return;
+ try{if(!sessionStorage.getItem(SOCIAL_FLOW_KEY))return;sessionStorage.removeItem(SOCIAL_FLOW_KEY)}catch{return}
+ authBusy=false;
+ const dialog=document.getElementById('accountDialog');
+ dialog.querySelectorAll('button').forEach(button=>button.disabled=false);
+ const status=dialog.querySelector('#authError');if(status)status.textContent='Sign-in was canceled. You can try again.';
+});
 async function submitAuth(mode){
  const form=document.getElementById('authForm');if(authBusy||!form?.reportValidity())return;
  const email=document.getElementById('authEmail')?.value.trim(),password=document.getElementById('authPassword')?.value,name=document.getElementById('authName')?.value.trim();authEmailValue=email||authEmailValue;
- setAuthBusy(true);const epoch=accountEpoch;
+ setAuthBusy(true);const epoch=accountEpoch,timeout=authTimeout();
  try{
   if(mode==='signin'){
-   recoverySession=false;const r=await cloudRequest('/auth/v1/token?grant_type=password',{method:'POST',auth:false,body:{email,password}});if(epoch!==accountEpoch)return;
-   await acceptSession(r,email);setAuthBusy(false);closeAccountDialog();await syncCloud();offerGuestJournal();
+   recoverySession=false;const r=await cloudRequest('/auth/v1/token?grant_type=password',{method:'POST',auth:false,body:{email,password},signal:timeout.signal});if(epoch!==accountEpoch)return;
+   const returning=await acceptSession(r,email,{signal:timeout.signal});setAuthBusy(false);finishSignIn(returning);
   }else if(mode==='signup'){
-   await cloudRequest('/auth/v1/signup?redirect_to='+encodeURIComponent(authRedirect()),{method:'POST',auth:false,body:{email,password,data:{name:name||''}}});
-   setAuthBusy(false);showConfirmation();
+   const result=await cloudRequest('/auth/v1/signup?redirect_to='+encodeURIComponent(authRedirect()),{method:'POST',auth:false,body:{email,password,data:{name:name||''}},signal:timeout.signal});
+   if(epoch!==accountEpoch)return;
+   if(result?.access_token&&result.refresh_token){
+    const returning=await acceptSession(result,email,{signal:timeout.signal});setAuthBusy(false);finishSignIn(returning);
+   }else{setAuthBusy(false);showConfirmation()}
   }else if(mode==='reset'){
-   await requestAuthEmail('recover',email);setAuthBusy(false);openAccountDialog('sent','<p class="small muted">If an account exists for that email, you’ll receive a password-reset link. Follow it to choose a new password.</p>',authActions('Back to sign in',"showAuth('signin')",'Done'));
+   await requestAuthEmail('recover',email,timeout.signal);setAuthBusy(false);openAccountDialog('sent','<p>If an account exists for that email, you’ll receive a password-reset link. Follow it to choose a new password.</p>',authActions('Back to sign in',"showAuth('signin')",'Done'));
   }else{
    if(mode==='newpassword'&&!recoverySession)throw Error('Request a new password-reset link.');
-   await validSession();await cloudRequest('/auth/v1/user',{method:'PUT',body:{password}});
+   await validSession(null,timeout.signal);await cloudRequest('/auth/v1/user',{method:'PUT',body:{password},signal:timeout.signal});
    // Revoke this server session before returning to Sign In.
    await revokeSession();recoverySession=false;setAuthBusy(false);showAuth('signin');toast('Password changed. Sign in with your new password.');
   }
  }catch(e){setAuthBusy(false);const el=document.getElementById('authInlineError')||document.getElementById('authError');if(el){el.textContent=authFailure(e);if(e.code==='email_not_confirmed'){const b=document.createElement('button');b.type='button';b.className='text-btn';b.textContent='Resend confirmation';b.onclick=()=>showConfirmation();el.appendChild(b)}}}
- finally{setAuthBusy(false)}
+ finally{timeout.done();setAuthBusy(false)}
 }
-async function acceptSession(r,email){
- const epoch=accountEpoch;const config={...appCloudConfig(),session:sessionFrom(r)},u=r.user||await cloudRequest('/auth/v1/user',{config});
- if(!validOwner(u?.id))throw Error('Account identity unavailable.');
+async function acceptSession(r,email,{expectedOwner=null,signal}={}){
+ const epoch=accountEpoch,owner=activeOwner,config={...appCloudConfig(),session:sessionFrom(r)};
  // Verify the issued token with Auth before selecting an account-owned store.
- const verified=await cloudRequest('/auth/v1/user',{config});if(verified?.id!==u.id)throw Error('Account verification failed.');
- assertAccount(epoch,activeOwner);saveManualDraft();const previous=cloud;cloud={...config,userId:u.id,email:u.email||email,recoveryOnly:recoverySession};try{saveSession();switchOwner(u.id)}catch(e){cloud=previous;try{saveSession()}catch{}throw e}sessionNeedsAuth=false;
+ const user=await cloudRequest('/auth/v1/user',{config,signal});
+ if(!validOwner(user?.id)||(r.user&&user.id!==r.user.id)||(expectedOwner&&(user.id!==expectedOwner||sharedCloud().userId!==expectedOwner||!sharedCloud().session)))throw Error('Account verification failed.');
+ assertAccount(epoch,owner);
+ const knownAccount=owner===user.id||localStorage.getItem(ownerKey('guest-choice',user.id))==='kept'||localStorage.getItem(ownerKey('loyly-journal-v1',user.id))!==null;
+ const previous=cloud,previousNeedsAuth=sessionNeedsAuth,previousVerified=sessionVerified;
+ cloud={...config,userId:user.id,email:user.email||email,recoveryOnly:recoverySession};sessionNeedsAuth=false;sessionVerified=true;
+ try{saveSession();if(owner!==user.id)switchOwner(user.id)}
+ catch(error){cloud=previous;sessionNeedsAuth=previousNeedsAuth;sessionVerified=previousVerified;try{saveSession()}catch{}throw error}
+ renderAccountControl();renderSyncStatus();return knownAccount;
+}
+function finishSignIn(returning){
+ rememberDeviceEntry();closeWelcome();nav('home');closeAccountDialog(true);
+ void syncCloud().then(()=>{if(!returning&&!document.getElementById('accountDialog').open)offerGuestJournal()});
 }
 function showConfirmation(){openAccountDialog('verify','<p class="small muted">Open the confirmation link in your email, then sign in to your journal.</p><p id="resendStatus" class="input-help" role="status"></p>',authActions('Resend confirmation','resendConfirmation()','Back to sign in',"showAuth('signin')"))}
-async function requestAuthEmail(kind,email){
+async function requestAuthEmail(kind,email,signal){
  const key='olo-auth-mail:'+kind+':'+email.toLowerCase(),last=Number(localStorage.getItem(key)||0);
  if(Date.now()-last<60000)throw Object.assign(Error('Please wait a minute before requesting another email.'),{status:429});
  // Auth also enforces server rate limits; this only avoids accidental repeats.
  localStorage.setItem(key,String(Date.now()));
- return cloudRequest('/auth/v1/'+kind+'?redirect_to='+encodeURIComponent(authRedirect()),{method:'POST',auth:false,body:kind==='resend'?{type:'signup',email}:{email}});
+ return cloudRequest('/auth/v1/'+kind+'?redirect_to='+encodeURIComponent(authRedirect()),{method:'POST',auth:false,body:kind==='resend'?{type:'signup',email}:{email},signal});
 }
-async function resendConfirmation(){if(authBusy)return;authBusy=true;try{await requestAuthEmail('resend',authEmailValue);document.getElementById('resendStatus').textContent='Confirmation requested. Check your inbox.'}catch(e){document.getElementById('authError').textContent=authFailure(e)}finally{authBusy=false}}
-function offerGuestJournal(){
- if(!signedIn())return;let guest;try{guest=JSON.parse(localStorage.getItem('loyly-journal-v1')||'null')}catch{}
+async function resendConfirmation(){if(authBusy)return;authBusy=true;const timeout=authTimeout();try{await requestAuthEmail('resend',authEmailValue,timeout.signal);document.getElementById('resendStatus').textContent='Confirmation requested. Check your inbox.'}catch(e){document.getElementById('authError').textContent=authFailure(e)}finally{authBusy=false;timeout.done()}}
+function guestJournalToCopy(){
+ let guest;try{guest=JSON.parse(localStorage.getItem('loyly-journal-v1')||'null')}catch{}
  const meaningful=guest&&(guest.visits?.length||guest.plannedVisits?.length||guest.activeVisit||guest.pendingIntention||Object.keys(guest.profile||{}).some(k=>!['goal','appearance'].includes(k)&&guest.profile[k]));
- if(!meaningful||localStorage.getItem(ownerKey('guest-choice'))==='kept')return;
+ return meaningful&&localStorage.getItem(ownerKey('guest-choice'))!=='kept'?guest:null;
+}
+function offerGuestJournal(){
+ if(!signedIn())return;
+ const guest=guestJournalToCopy();if(!guest)return;
  openAccountDialog('guest',`<p class="small muted">This device has ${guest.visits?.length||0} saved visits outside your account. Keep them separate, or add a copy to this account. Neither choice removes the device journal. Timers and drafts stay with their original journal.</p>`,authActions('Keep separate','keepGuestSeparate()','Add a copy','attachGuestJournal()'));
 }
 function keepGuestSeparate(){localStorage.setItem(ownerKey('guest-choice'),'kept');closeAccountDialog()}
@@ -2065,32 +2339,117 @@ function attachGuestJournal(){
  }catch(e){document.getElementById('authError').textContent='Could not add the copy. Both journals are unchanged.'}
 }
 async function revokeSession(){
- const epoch=accountEpoch;try{await validSession();await cloudRequest('/auth/v1/logout?scope=local',{method:'POST'})}catch(e){if(!authExpired(e))throw e}if(epoch!==accountEpoch)return;
- cloud={...appCloudConfig()};saveSession();sessionNeedsAuth=false;switchOwner(null);
+ const epoch=accountEpoch,timeout=authTimeout();
+ try{await validSession(null,timeout.signal);await cloudRequest('/auth/v1/logout?scope=local',{method:'POST',signal:timeout.signal})}
+ catch(e){if(!authExpired(e))throw e}
+ finally{timeout.done()}
+ if(epoch!==accountEpoch)return;
+ cloud={...appCloudConfig()};saveSession();sessionNeedsAuth=false;sessionVerified=false;switchOwner(null);
 }
 async function cloudSignOut(){if(authBusy)return;authBusy=true;try{await revokeSession();authBusy=false;closeAccountDialog();toast('Signed out. Your account journal is kept safely on this device.')}catch(e){authBusy=false;document.getElementById('authError').textContent='Could not sign out of the server. Check your connection and try again.'}}
 async function cancelRecovery(){if(authBusy)return;authBusy=true;try{await revokeSession();recoverySession=false;authBusy=false;showAuth('signin')}catch(e){document.getElementById('authError').textContent=authFailure(e)}finally{authBusy=false}}
 async function verifyAuthCallback(){
  if(!pendingAuthCallback)return;const value=pendingAuthCallback;
- try{recoverySession=value.type==='recovery';await acceptSession(value);pendingAuthCallback=null;
-  if(recoverySession)showAuth('newpassword');else{await revokeSession();showAuth('signin');toast('Email confirmed. You can sign in now.');}
- }catch(e){recoverySession=false;if(e instanceof TypeError||navigator.onLine===false){openAccountDialog('callbackerror','<p class="small muted">We couldn’t connect to verify your link. Check your connection and try again.</p>',authActions('Try again','verifyAuthCallback()','Request a new link',"showAuth('reset')"))}else{pendingAuthCallback=null;openAccountDialog('invalid','<p class="small muted">We couldn’t verify this link. Request a new email and try again.</p>',authActions('Request a new link',"showAuth('reset')",'Done'))}}
+ const timeout=authTimeout();
+ try{
+  if(value.type==='recovery'){
+   recoverySession=true;await acceptSession(value,undefined,{signal:timeout.signal});pendingAuthCallback=null;showAuth('newpassword');
+  }else{
+   const config={...appCloudConfig(),session:sessionFrom(value)};
+   const user=await cloudRequest('/auth/v1/user',{config,signal:timeout.signal});
+   if(!validOwner(user?.id))throw Error('Account identity unavailable.');
+   if(value.access_token!==cloud.session?.access_token)await cloudRequest('/auth/v1/logout?scope=local',{config,method:'POST',signal:timeout.signal});
+   pendingAuthCallback=null;showAuth('signin');toast('Email confirmed. You can sign in now.');
+  }
+ }catch(e){recoverySession=!!cloud.recoveryOnly;if(e instanceof TypeError||e.name==='TimeoutError'||navigator.onLine===false){openAccountDialog('callbackerror','<p>We couldn’t connect to verify your link. Check your connection and try again.</p>',authActions('Try again','verifyAuthCallback()','Request a new link',"showAuth('reset')"))}else{pendingAuthCallback=null;openAccountDialog('invalid','<p>We couldn’t verify this link. Request a new email and try again.</p>',authActions('Request a new link',"showAuth('reset')",'Done'))}}
+ finally{timeout.done()}
+}
+function showSocialError(error,link=false,retry=false){
+ const action=retry?authActions('Try again','finishSocialCallback()','Continue to journal'):
+  link?authActions('Back to account','showAccount()','Continue to journal'):
+  authActions('Back to sign in',"showAuth('signin')",'Continue to journal');
+ openAccountDialog('socialerror',`<p class="auth-description" role="alert">${esc(socialFailure(error,link))}</p>`,action);
+}
+async function finishSocialCallback(){
+ const flow=pendingSocialCallback;if(!flow||authBusy)return;
+ const epoch=accountEpoch,owner=activeOwner,timeout=authTimeout();
+ const linked=!!flow.linkOwner;
+ authBusy=true;
+ try{
+  if(linked&&(cloud.userId!==flow.linkOwner||!cloud.session))throw Object.assign(Error('Account changed'),{status:401});
+  if(navigator.onLine===false)throw new TypeError('Offline');
+  if(!flow.session)flow.session=await cloudRequest('/auth/v1/token?grant_type=pkce',{method:'POST',auth:false,body:{auth_code:flow.code,code_verifier:flow.verifier},signal:timeout.signal});
+  assertAccount(epoch,owner);
+  const returning=await acceptSession(flow.session,undefined,{expectedOwner:flow.linkOwner,signal:timeout.signal});
+  pendingSocialCallback=null;authBusy=false;
+  if(linked){closeAccountDialog(true);toast(socialProviders[flow.provider]+' linked to your account.');void syncCloud()}
+  else finishSignIn(returning);
+ }catch(error){
+  const retry=error.name==='TimeoutError'||error instanceof TypeError||navigator.onLine===false;
+  if(!retry)pendingSocialCallback=null;
+  showSocialError(error,linked,retry);
+ }finally{authBusy=false;timeout.done()}
+}
+function takeSocialFlow(){
+ try{
+  const flow=JSON.parse(sessionStorage.getItem(SOCIAL_FLOW_KEY)||'null');
+  sessionStorage.removeItem(SOCIAL_FLOW_KEY);return flow;
+ }catch{return null}
+}
+async function handleSocialCallback(url,fragment){
+ const code=url.searchParams.get('code'),errorCode=url.searchParams.get('error_code')||fragment.get('error_code')||url.searchParams.get('error')||fragment.get('error');
+ const flow=takeSocialFlow();
+ clearCallbackURL(url);
+ if(errorCode){showSocialError({code:errorCode},!!flow?.linkOwner);return}
+ if(!code||!flow||!Object.hasOwn(socialProviders,flow.provider)||typeof flow.verifier!=='string'||Date.now()-flow.started>15*60*1000||cloud.recoveryOnly){
+  showSocialError({code:'oauth_context_missing'},!!flow?.linkOwner);return;
+ }
+ pendingSocialCallback={...flow,code};
+ await finishSocialCallback();
+}
+function clearCallbackURL(url){
+ for(const key of ['olo-auth','code','error','error_code','error_description'])url.searchParams.delete(key);
+ url.hash='';
+ history.replaceState(history.state,'',url.pathname+url.search);
 }
 async function handleAuthCallback(){
  const url=new URL(location.href),fragment=new URLSearchParams(url.hash.slice(1));
- if(!url.searchParams.has('olo-auth')&&!fragment.has('access_token')&&!fragment.has('error'))return false;
+ if(url.searchParams.get('olo-auth')==='social'){await handleSocialCallback(url,fragment);return true}
+ if(!url.searchParams.has('olo-auth')&&!fragment.has('access_token')&&!fragment.has('error')){
+  const flow=takeSocialFlow();
+  if(!flow||Date.now()-flow.started>15*60*1000)return false;
+  showSocialError({code:'access_denied'},!!flow.linkOwner);return true;
+ }
  const type=fragment.get('type'),token=fragment.get('access_token'),refresh=fragment.get('refresh_token');
- history.replaceState(null,'',url.pathname);
+ clearCallbackURL(url);
  if(fragment.has('error')||!token||!refresh){openAccountDialog('invalid','<p class="small muted">This confirmation or recovery link is invalid, expired, or already used. Request a new email to continue.</p>',authActions('Request a new link',"showAuth('reset')",'Back to sign in',"showAuth('signin')"));return true}
  pendingAuthCallback={type,access_token:token,refresh_token:refresh,expires_in:Number(fragment.get('expires_in'))||3600};await verifyAuthCallback();return true;
 }
 async function initializeAccount(){
- recoverySession=!!cloud.recoveryOnly;renderAccountControl();renderSyncStatus();if(await handleAuthCallback())return;
- if(!cloud.session)return;const epoch=accountEpoch;
- try{await validSession();const uid=await cloudUser();if(epoch!==accountEpoch)return;
+ if(restoringAccount||!cloud.session||authBusy)return;
+ restoringAccount=true;
+ recoverySession=!!cloud.recoveryOnly;const epoch=accountEpoch,timeout=authTimeout();
+ try{
+  if(navigator.onLine===false)throw new TypeError('Offline');
+  await validSession(null,timeout.signal);const uid=await cloudUser(timeout.signal);if(epoch!==accountEpoch)return;
   if(cloud.userId&&cloud.userId!==uid)throw Object.assign(Error('Account identity changed.'),{status:401});
-  cloud.userId=uid;saveSession();if(activeOwner!==uid)switchOwner(uid);sessionNeedsAuth=false;renderAccountControl();if(recoverySession){showAuth('newpassword');return}await syncCloud();offerGuestJournal();
- }catch(e){if(authExpired(e)){sessionNeedsAuth=true;switchOwner(null);}else syncError='Connection unavailable. Your saved journal is safe.';renderSyncStatus()}
+  const legacyUnscoped=!cloud.userId;cloud.userId=uid;saveSession();sessionVerified=true;sessionNeedsAuth=false;syncError='';
+  if(activeOwner!==uid)switchOwner(uid);
+  if(recoverySession){showAuth('newpassword');return}
+  void syncCloud().then(()=>{if(legacyUnscoped&&!document.getElementById('accountDialog').open)offerGuestJournal()});
+ }catch(error){
+  if(epoch!==accountEpoch)return;
+  if(authExpired(error)||error.code==='refresh_lock_unavailable'){
+   sessionVerified=false;sessionNeedsAuth=true;
+   if(recoverySession){recoverySession=false;openAccountDialog('invalid','<p>Request a fresh password-reset link to continue.</p>',authActions('Request a new link',"showAuth('reset')",'Continue to journal'))}
+  }else{
+   syncError='Couldn’t restore your connection. Your journal is saved on this device.';
+   if(recoverySession)openAccountDialog('callbackerror','<p>Reconnect to continue your password reset.</p>',authActions('Try again','initializeAccount()','Cancel','cancelRecovery()'));
+  }
+ }finally{
+  restoringAccount=false;timeout.done();renderAccountControl();renderSyncStatus();
+  if(epoch!==accountEpoch&&cloud.session&&!sessionVerified)void initializeAccount();
+ }
 }
 async function loadAvatar(){
  const path=db.profile.avatarPath;if(!signedIn()||!path||path===avatarPath)return;
@@ -2124,10 +2483,31 @@ function pictureFailure(e){
 }
 function removeProfilePicture(){if(!signedIn()||authBusy)return;const before=db.profile.avatarPath;db.profile.avatarPath=null;if(!persist()){db.profile.avatarPath=before;return}clearAvatar();cancelProfilePicture();renderAccountControl();syncCloud()}
 document.addEventListener('input',event=>{if(event.target?.closest?.('#page-journal'))try{saveManualDraft()}catch{toast('This draft could not be saved on the device. Keep this page open.')}});
-window.addEventListener('online',()=>{renderSyncStatus();scheduleCloudSync()});window.addEventListener('offline',renderSyncStatus);
-window.addEventListener('focus',()=>{if(signedIn())syncCloud()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&signedIn())syncCloud()});
+function resumeAccountConnection(){
+ renderSyncStatus();
+ if(initialLaunch||restoringAccount||sessionNeedsAuth||navigator.onLine===false)return;
+ if(signedIn())void syncCloud();
+ else if(cloud.session)void initializeAccount();
+}
+function renderAuthConnection(){
+ const status=document.getElementById('accountDialog').querySelector('.auth-status');
+ if(status)status.textContent=authConnectionMessage();
+}
+window.addEventListener('online',()=>{renderAuthConnection();resumeAccountConnection()});
+window.addEventListener('offline',()=>{renderAuthConnection();renderSyncStatus()});
+window.addEventListener('focus',resumeAccountConnection);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)resumeAccountConnection()});
 window.addEventListener('storage',event=>{
- if(event.key===CLOUDKEY){const latest=sharedCloud();if(latest.userId!==cloud.userId||!latest.session){cloud={...appCloudConfig(),...latest};switchOwner(cloud.session&&validOwner(cloud.userId)?cloud.userId:null);initializeAccount()}else cloud=latest}
+ if(event.key===CLOUDKEY){
+  const latest=sharedCloud(),identityChanged=latest.userId!==cloud.userId||!!latest.session!==!!cloud.session||!!latest.recoveryOnly!==!!cloud.recoveryOnly;
+  const credentialsChanged=latest.session?.access_token!==cloud.session?.access_token;
+  cloud={...appCloudConfig(),...latest};
+  if(identityChanged){
+   sessionVerified=false;sessionNeedsAuth=false;recoverySession=!!cloud.recoveryOnly;
+   const account=document.getElementById('accountDialog');if(account.open){account.close();authBusy=false}
+   switchOwner(cloud.session&&validOwner(cloud.userId)?cloud.userId:null);void initializeAccount();
+  }else if(credentialsChanged&&sessionNeedsAuth){sessionNeedsAuth=false;void initializeAccount()}
+ }
  if(event.key===KEY&&event.newValue){try{const incoming=JSON.parse(event.newValue);if(!incoming?.visits)return;const local=structuredClone(db),merged=mergedData({...incoming,deleted:incoming.syncMeta?.deleted,preferenceClocks:incoming.syncMeta?.preferenceClocks,profileUpdatedAt:incoming.syncMeta?.profileUpdatedAt});db={...local,profile:merged.profile,visits:merged.visits,plannedVisits:merged.plannedVisits};mergeGuidedLocalDrafts(incoming);cloudMeta={...cloudMeta,deleted:merged.deleted,preferenceClocks:merged.preferenceClocks,pending:true};const next={...db,activeVisit:draft,syncMeta:cloudMeta};if(backupFingerprint([incoming.profile,incoming.visits,incoming.plannedVisits||[],incoming.syncMeta?.deleted])!==backupFingerprint([next.profile,next.visits,next.plannedVisits||[],next.syncMeta.deleted]))localStorage.setItem(KEY,JSON.stringify(next));rememberJournal();localEditVersion++;renderPage();renderAccountControl();loadAvatar();scheduleCloudSync()}catch{}}
 });
 setInterval(()=>{if(signedIn()&&!document.hidden)syncCloud()},60000);
@@ -2165,7 +2545,7 @@ function downloadChatGPTSnapshot(){if(!db.visits.length){toast('Save a visit bef
 // END CHATGPT SHARE
 
 function exportJSON(){downloadFile(JSON.stringify({profile:db.profile,visits:db.visits,...(db.plannedVisits?.length?{plannedVisits:db.plannedVisits}:{}),...(draft&&!visitHasStarted(draft)?{upcomingVisit:draft}:{}),...(db.pendingIntention?{pendingIntention:db.pendingIntention,...(db.pendingIntentionNeedsReview?{pendingIntentionNeedsReview:true}:{})}:{}),exportedAt:new Date().toISOString(),format:'loyly-journal-v1'},null,2),`loyly-backup-${localDate()}.json`,'application/json');toast('Backup downloaded.')}
-function exportCSV(){const rows=[['Visit date','Source','Type','Duration (minutes)','Temperature (F)','Activity','Mood before','Mood after','Notes','Intention','Intention response','Ritual','Preset ID','Preset version','Step','Planned duration (minutes)','Step status','Started at','Ended at','Measured duration (minutes)','Duration corrected','Duration uncertain']];db.visits.forEach(v=>{if(v.ritual&&OloRituals.validRecord(v.ritual)){rows.push(...guidedCSVRows(v));return}v.intervals.forEach(x=>rows.push([v.date,v.source,x.type,(x.durationMs/60000).toFixed(2),x.temp??'',(x.activity||[]).join('; '),v.moodBefore??'',v.moodAfter??'',v.notes||'',v.intention||'',v.intentionResponse||'',...Array(11).fill('')]))});const csv=rows.map(r=>r.map(x=>`"${String(x).replace(/^[=+@\-\t\r]/,'\'$&').replace(/"/g,'""')}"`).join(',')).join('\r\n');downloadFile(csv,`loyly-history-${localDate()}.csv`,'text/csv');toast('CSV downloaded.')}
+function exportCSV(){const rows=[['Visit date','Source','Type','Duration (minutes)','Temperature (F)','Activity','Mood before','Mood after','Notes','Intention','Intention response','Ritual','Preset ID','Preset version','Step','Planned duration (minutes)','Step status','Started at','Ended at','Measured duration (minutes)','Duration corrected','Duration uncertain']];db.visits.forEach(v=>{if(v.ritual&&OloRituals.validRecord(v.ritual)){rows.push(...guidedCSVRows(v));return}v.intervals.forEach(x=>rows.push([v.date,v.source,x.type,(x.durationMs/60000).toFixed(2),x.temp??'',[...(x.method&&x.method!==labelType(x.type)?[liveIntervalLabel(x)]:[]),...(x.activity||[])].join('; '),v.moodBefore??'',v.moodAfter??'',v.notes||'',v.intention||'',v.intentionResponse||'',...Array(11).fill('')]))});const csv=rows.map(r=>r.map(x=>`"${String(x).replace(/^[=+@\-\t\r]/,'\'$&').replace(/"/g,'""')}"`).join(',')).join('\r\n');downloadFile(csv,`loyly-history-${localDate()}.csv`,'text/csv');toast('CSV downloaded.')}
 // Backup logic stays inline so the single-file app also works offline.
 // BEGIN INTENTION FEATURE
 const INTENTION_SUGGESTIONS={Unwind:'Let myself unwind and release the day.', 'Be present':'Give myself time to slow down and be present.',Recharge:'Make space to rest and feel recharged.',Recover:'Listen to my body and give it space to recover.','Find clarity':'Give my mind room to settle and find clarity.'};
@@ -2598,7 +2978,7 @@ function saveAppearance(key,value){
  applyAppearance();
 }
 function closeWelcome(){
- document.documentElement.classList.remove('welcome-pending');requestAnimationFrame(mountHomeRipple);
+ requestAnimationFrame(mountHomeRipple);
  const run=welcomeRun;if(!run)return;
  welcomeRun=null;clearTimeout(run.timer);clearTimeout(run.loadTimer);run.cancelLoad?.(false);
  document.removeEventListener('pointerdown',run.interact,true);document.removeEventListener('keydown',run.key,true);document.removeEventListener('focusin',run.focus,true);
@@ -2608,6 +2988,7 @@ function closeWelcome(){
  if(restore&&run.previousFocus?.isConnected)run.previousFocus.focus({preventScroll:true});
 }
 async function playWelcome(preview=false){
+ if(!preview&&(initialLaunch||activeOwner||cloud.session||document.getElementById('accountDialog').open))return;
  closeWelcome();
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  if(motion.matches){if(preview)toast('Introduction skipped because Reduce Motion is enabled.');return}
@@ -2638,7 +3019,7 @@ async function playWelcome(preview=false){
  const image=document.createElementNS('http://www.w3.org/2000/svg','image');image.setAttribute('href',WELCOME_SCENE);image.setAttribute('width','1024');image.setAttribute('height','1536');scene.append(image);el.prepend(scene);el.classList.remove('loading');
  run.timer=setTimeout(closeWelcome,5000);
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){playWelcome();refreshWeather()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshWeather()});
 
 // Weather preferences stay on this device, separate from journal and cloud data.
 const WEATHER_LOCATION_KEY='olo-weather-location-v1';
@@ -2669,8 +3050,32 @@ document.addEventListener('pointerout',event=>{if(pressedMetric&&!pressedMetric.
 window.addEventListener('blur',clearMetricPress);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearMetricPress()});
 
-migrateIntentionDraft();
-restoreManualDraft();navRender();nav('home');playWelcome();refreshWeather();initializeAccount();initializeGuidedRituals();setInterval(()=>{if(view==='journal'&&sessionTab==='timer'&&draft?.current){syncSessionIndicators();const clock=document.getElementById('liveClock'),elapsed=currentElapsed();if(clock)clock.textContent=fmtTime(elapsed);updateLiveCycleTimeline(elapsed)}},500);
+function firstDeviceEntry(){
+ if(!(authBrand.onboarding?.offerOnFirstLaunch??defaultAuthBrand.onboarding.offerOnFirstLaunch))return false;
+ if(draft||db.guidedRitual||db.guidedRitualEdit||location.hash==='#guided')return false;
+ try{return !localStorage.getItem('olo-auth-entry-visited')&&!localStorage.getItem(KEY)&&!localStorage.getItem(ownerKey('olo-manual-draft-v2'))}
+ catch{return false}
+}
+async function launchJournal(){
+ const returning=!!cloud.session;
+ recoverySession=!!cloud.recoveryOnly;
+ migrateIntentionDraft();restoreManualDraft();navRender();nav('home');initializeGuidedRituals();
+ let callback=false;
+ try{
+  callback=await handleAuthCallback();
+  if(!callback||cloud.session&&!sessionVerified&&!recoverySession)await initializeAccount();
+  if(!callback&&!returning&&firstDeviceEntry())showAuthEntry();
+ }finally{
+  initialLaunch=false;clearTimeout(launchFallback);document.documentElement.classList.remove('launch-pending');
+  renderAccountControl();renderSyncStatus();requestAnimationFrame(mountHomeRipple);
+ }
+ if(!returning&&!callback&&!draft&&!db.guidedRitual)void playWelcome();
+ if(sessionNeedsAuth&&!document.getElementById('accountDialog').open)toast('Sign in to resume cloud sync. Your journal is saved on this device.');
+ refreshWeather();
+}
+void launchJournal();
+if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+setInterval(()=>{if(view==='journal'&&sessionTab==='timer'&&draft?.current){syncSessionIndicators();const clock=document.getElementById('liveClock'),elapsed=currentElapsed();if(clock)clock.textContent=fmtTime(elapsed);updateLiveCycleTimeline(elapsed)}},500);
 </script>
 </body></html>
 

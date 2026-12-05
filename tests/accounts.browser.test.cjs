@@ -9,7 +9,9 @@ async function boot(t,{width=390,guest={profile,visits:[visit('guest','private d
   if(u.hostname==='localhost')return route.fulfill({contentType:'text/html',body:html});
   if(!u.hostname.endsWith('.supabase.co'))return route.abort();requests.push({path:u.pathname,query:u.search,method,body:req.postData()});
   let body=null;const owner=(req.headers().authorization||'').replace('Bearer token-','');
-  if(u.pathname==='/auth/v1/token'){const data=req.postDataJSON(),id=data.email?.startsWith('b@')?'user-b':data.refresh_token?.includes('user-b')?'user-b':'user-a';body={access_token:'token-'+id,refresh_token:'refresh-'+id,expires_in:3600,user:{id,email:id+'@example.com'}}}
+  if(u.pathname==='/auth/v1/settings')body={external:{apple:true,google:true}};
+  else if(u.pathname==='/auth/v1/authorize')return route.fulfill({contentType:'text/html',body:'<title>Mock OAuth provider</title>'});
+  else if(u.pathname==='/auth/v1/token'){const data=req.postDataJSON(),id=data.email?.startsWith('b@')?'user-b':data.refresh_token?.includes('user-b')?'user-b':'user-a';body={access_token:'token-'+id,refresh_token:'refresh-'+id,expires_in:3600,user:{id,email:id+'@example.com'}}}
   else if(u.pathname==='/auth/v1/user')body={id:owner,email:owner+'@example.com'};
   else if(u.pathname==='/auth/v1/logout')body={};
   else if(['/auth/v1/signup','/auth/v1/resend','/auth/v1/recover'].includes(u.pathname))body={};
@@ -19,10 +21,20 @@ async function boot(t,{width=390,guest={profile,visits:[visit('guest','private d
   }else if(u.pathname.startsWith('/storage/v1/'))body={};else return route.abort();
   return route.fulfill({json:body});
  });
- await page.addInitScript(guest=>{if(!localStorage.getItem('loyly-journal-v1'))localStorage.setItem('loyly-journal-v1',JSON.stringify(guest))},guest);await page.goto(url);
+ await page.addInitScript(guest=>{if(guest&&!localStorage.getItem('loyly-journal-v1'))localStorage.setItem('loyly-journal-v1',JSON.stringify(guest))},guest);await page.goto(url);
  async function signIn(email='a@example.com'){await page.locator('#accountControl').click();await page.getByLabel('Email address',{exact:true}).fill(email);await page.getByLabel('Password',{exact:true}).fill('test-password-only');await page.getByRole('button',{name:'Sign In',exact:true}).last().click();await page.waitForFunction(()=>signedIn()&&!syncing);}
  async function signOut(){await page.evaluate(()=>{authBusy=false;showAccount()});await page.getByRole('button',{name:'Sign out',exact:true}).click();await page.waitForFunction(()=>activeOwner===null)}
- return {page,context,rows,requests,signIn,signOut,failWrites:v=>failWrites=v};
+ async function socialSignIn(provider){
+  await Promise.all([
+   page.waitForURL(url=>url.pathname==='/auth/v1/authorize'),
+   page.getByRole('button',{name:'Continue with '+provider}).click()
+  ]);
+  // Model the provider returning to the initiating tab without relying on
+  // Playwright interception of a cross-origin HTTP redirect chain.
+  await page.goto('http://localhost/?olo-auth=social&code=mock-code');
+  await page.waitForFunction(()=>signedIn()&&!initialLaunch);
+ }
+ return {page,context,rows,requests,signIn,signOut,socialSignIn,failWrites:v=>failWrites=v};
 }
 for(const width of [320,375,390,430,1280])test('Sign In matches approved structure and fits '+width+'px',async t=>{
  const {page}=await boot(t,{width});await page.locator('#accountControl').click();const d=page.getByRole('dialog',{name:'Sign In',exact:true});assert.equal(await d.isVisible(),true);assert.equal(await d.getByRole('heading').count(),1);assert.equal(await d.getByText('Settings',{exact:true}).count(),0);
@@ -50,7 +62,54 @@ test('footer does not claim success after a failed database acknowledgement',asy
  const f=await boot(t,{guest:{profile:{goal:3},visits:[]}});await f.signIn();f.failWrites(true);await f.page.evaluate(async()=>{db.profile.name='unsynced';persist();await syncCloud()});assert.equal(await f.page.evaluate(()=>cloudMeta.pending),true);assert.match(await f.page.locator('#syncStatus').textContent(),/Couldn’t sync/);f.failWrites(false);await f.page.evaluate(()=>syncCloud());assert.match(await f.page.locator('#syncStatus').textContent(),/All changes saved/);assert.equal(f.rows.get('user-a').data.profile.name,'unsynced');
 });
 test('signup and resend use real Auth routes, rate limit repeats and retain optional name',async t=>{
- const f=await boot(t);await f.page.locator('#accountControl').click();await f.page.getByRole('button',{name:'Create account',exact:true}).click();await f.page.getByLabel('Your name (optional)').fill('Test name');await f.page.getByLabel('Email address').fill('new@example.com');await f.page.getByLabel('Password',{exact:true}).fill('test-password-only');await f.page.getByRole('button',{name:'Create account',exact:true}).click();await f.page.getByRole('button',{name:'Resend confirmation',exact:true}).click();await f.page.getByRole('button',{name:'Resend confirmation',exact:true}).click();assert.equal(f.requests.filter(r=>r.path==='/auth/v1/resend').length,1);const signup=f.requests.find(r=>r.path==='/auth/v1/signup');assert.equal(JSON.parse(signup.body).data.name,'Test name');assert.match(signup.query,/redirect_to=/);assert.match(await f.page.locator('#authError').textContent(),/wait a minute/);
+ const f=await boot(t);await f.page.locator('#accountControl').click();await f.page.getByRole('button',{name:'Create account',exact:true}).click();await f.page.getByRole('button',{name:'Sign up with email',exact:true}).click();await f.page.getByLabel('Your name (optional)').fill('Test name');await f.page.getByLabel('Email address').fill('new@example.com');await f.page.getByLabel('Password',{exact:true}).fill('test-password-only');await f.page.getByRole('button',{name:'Create account',exact:true}).click();await f.page.getByRole('button',{name:'Resend confirmation',exact:true}).click();await f.page.getByRole('button',{name:'Resend confirmation',exact:true}).click();assert.equal(f.requests.filter(r=>r.path==='/auth/v1/resend').length,1);const signup=f.requests.find(r=>r.path==='/auth/v1/signup');assert.equal(JSON.parse(signup.body).data.name,'Test name');assert.match(signup.query,/redirect_to=/);assert.match(await f.page.locator('#authError').textContent(),/wait a minute/);
+});
+test('first launch shows the reference entry and device-only choice persists on reload',async t=>{
+ const {page}=await boot(t,{width:320,guest:null});
+ const entry=page.getByRole('dialog',{name:'Begin your wellness journey.'});
+ await entry.waitFor();
+ assert.equal(await entry.locator('.auth-wordmark').textContent(),'Ølo Notes');
+ assert.equal(await entry.locator('.auth-identity img').count(),0);
+ for(const name of ['Continue with Apple','Continue with Google','Sign up with email','Sign in'])assert.equal(await entry.getByRole('button',{name,exact:true}).count(),1);
+ assert.equal(await entry.locator('.auth-entry-content').evaluate(el=>{const rect=el.getBoundingClientRect();return rect.left>=0&&rect.right<=innerWidth}),true);
+ await entry.getByRole('button',{name:'Continue without an account'}).click();
+ await page.reload();
+ assert.equal(await entry.isVisible(),false);
+ assert.equal(await page.locator('#page-home').isVisible(),true);
+});
+test('social OAuth uses PKCE and opens the verified journal',async t=>{
+ const f=await boot(t,{guest:null});
+ await f.socialSignIn('Google');
+ const redirect=f.requests.find(r=>r.path==='/auth/v1/authorize'),params=new URLSearchParams(redirect.query);
+ assert.equal(params.get('provider'),'google');
+ assert.equal(params.get('code_challenge_method'),'s256');
+ const exchange=f.requests.find(r=>r.query==='?grant_type=pkce'),body=JSON.parse(exchange.body);
+ assert.equal(body.auth_code,'mock-code');
+ assert.match(body.code_verifier,/^[\w-]{43}$/);
+ const challenge=require('node:crypto').createHash('sha256').update(body.code_verifier).digest('base64url');
+ assert.equal(params.get('code_challenge'),challenge);
+ assert.equal(new URL(f.page.url()).search,'');
+ assert.equal(await f.page.evaluate(()=>activeOwner),'user-a');
+ assert.equal(await f.page.locator('#accountDialog').isVisible(),false);
+});
+test('returning users wait for Auth before Home and never replay welcome',async t=>{
+ const f=await boot(t,{guest:null});
+ await f.socialSignIn('Apple');
+ await f.page.waitForFunction(()=>!syncing);
+ let release,started;
+ const gate=new Promise(resolve=>{release=resolve}),startedRequest=new Promise(resolve=>{started=resolve});
+ await f.page.route('**/auth/v1/user',async route=>{started();await gate;await route.fallback()});
+ await f.page.reload({waitUntil:'domcontentloaded'});
+ try{
+  await startedRequest;
+  assert.equal(await f.page.getByText('Opening your journal…').isVisible(),true);
+  assert.equal(await f.page.locator('#page-home').isVisible(),false);
+  assert.equal(await f.page.locator('.welcome-intro').count(),0);
+ }finally{release()}
+ await f.page.waitForFunction(()=>signedIn()&&!initialLaunch);
+ assert.equal(await f.page.locator('#page-home').isVisible(),true);
+ assert.equal(await f.page.locator('#accountDialog').isVisible(),false);
+ assert.equal(await f.page.locator('.welcome-intro').count(),0);
 });
 test('recovery callback validates token, strips fragment, updates password and revokes session',async t=>{
  const f=await boot(t,{url:'http://localhost/?olo-auth=callback#type=recovery&access_token=token-user-a&refresh_token=refresh-user-a&expires_in=3600'});await f.page.getByRole('dialog',{name:'Choose a new password',exact:true}).waitFor();assert.equal(await f.page.evaluate(()=>location.hash),'');await f.page.getByLabel('Password',{exact:true}).fill('replacement-test-password');await f.page.getByRole('button',{name:'Save password',exact:true}).click();await f.page.getByRole('dialog',{name:'Sign In',exact:true}).waitFor();assert.ok(f.requests.some(r=>r.path==='/auth/v1/user'&&r.method==='PUT'));assert.ok(f.requests.some(r=>r.path==='/auth/v1/logout'));assert.equal(f.requests.some(r=>r.path==='/rest/v1/loyly_journals'),false);

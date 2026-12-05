@@ -1,0 +1,27 @@
+# Authentication and launch
+
+The unpublished candidate extends the current Sites source (app shell 106). On a fresh device, account creation, sign-in and device-only use share the full-screen entry. Existing device journals and active timer drafts bypass this first-run prompt. Returning account holders launch directly into Home. A session restore screen covers the initial Auth check, which has a bounded timeout. The app can open the saved journal when offline or when the saved session ends. Reconnecting retries outstanding restoration, and an expired session can be replaced from Account or the sync footer.
+
+Apple and Google use the same OAuth entry for new and existing accounts. Supabase links identities with a matching verified email. For a different provider address, including Apple’s private relay address, sign in with the original method first and choose **Account → Link a sign-in method**. An identity already tied to another user ID stays on that account, with the journals kept separate. The existing explicit device-journal copy option is available from the sync footer. Email signup, confirmation, resend and password reset remain available.
+
+The PKCE verifier is stored for the initiating browser tab or installed app window. A callback that opens in a separate storage context offers a fresh sign-in. The service worker caches the existing shell, fonts, wordmark and launch landscape for offline use. The release retains the current Supabase project, journal schema and ownership policies, local journal namespaces and timer keys.
+
+### Owner setup before social sign-in can be enabled
+
+The public Auth settings for project `rppmuxmwoocixxrebbxu` reported email enabled and Apple and Google disabled during implementation.
+
+- **Apple.** In Apple Developer, configure Sign in with Apple for an eligible primary App ID and associate a web Services ID. Use `rppmuxmwoocixxrebbxu.supabase.co` as the Auth callback domain and `https://rppmuxmwoocixxrebbxu.supabase.co/auth/v1/callback` as the return URL. Create the Sign in with Apple signing key and generate the client-secret JWT. In Supabase Auth, set the Services ID and secret in the Apple provider settings and enable the provider. Rotate the JWT before it expires, at least every six months. Keep the signing key and client secret out of the app and source repository. [Supabase Apple setup](https://supabase.com/docs/guides/auth/social-sign-in/auth-apple)
+- **Google.** Configure the Google Auth Platform consent screen and a Web application OAuth client. Add the active app origins under Authorized JavaScript origins and `https://rppmuxmwoocixxrebbxu.supabase.co/auth/v1/callback` under Authorized redirect URIs. Put the client ID and secret in Supabase’s Google provider settings and enable the provider. Check the consent screen audience and publishing state for the intended users. [Supabase Google setup](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)
+- **App redirects.** In Supabase Auth URL Configuration, allow the entry URLs the app actually serves. The primary origin is `https://olonotes.com`; Sites also serves `https://olo.chrisplarz.chatgpt.site`. The entry returns to the starting path (`/` or the installed app’s `/index.html`) with `?olo-auth=social`. Retain the existing `?olo-auth=callback` email redirects. Verify both flows on each supported origin and across any Sites audience gate. Enable **Manual Linking** in Auth configuration for the signed-in link action. [Redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls) · [Identity linking](https://supabase.com/docs/guides/auth/auth-identity-linking)
+
+### Design and review
+
+The candidate uses a configurable presentation profile inside `index.html` for logo, landscape and crop, colors, sign-up copy and first-launch preferences. Existing Ølo Notes branding is the default. Authentication and account identity use the same Supabase project regardless of presentation.
+
+The sign-up landing follows the chat rendering with the text-only Ølo Notes wordmark, existing Lora and Plus Jakarta Sans typography, a quiet sky above the forest-lake image, and the Apple, Google, email and sign-in actions. The email form opens after selecting email. The bottom of the page preserves device-only access. The rendering’s Terms of Use and Privacy Policy line becomes visible when the presentation profile has both approved URLs.
+
+The design-system file was inaccessible to the Figma connection. The accessible Updated App file’s Sign In label (`98:2058`) confirms the app typography and pine color. Provider artwork is bundled from [Apple’s sign-in button artwork endpoint](https://developer.apple.com/documentation/signinwithapplerestapi/get-a-sign-in-with-apple-button-that-contains-just-the-apple-logo.) and [Google’s branding assets](https://developers.google.com/identity/branding-guidelines).
+
+The release has no database changes. Automated checks use mocked Auth providers and isolated browser storage. Provider round trips, real-account linking, and installed iPhone Home Screen behavior still need device review.
+
+Build 108 caches the canonical root document for both the root and `index.html` navigation routes. Sites redirects `index.html` to the root online, so caching the root directly lets the installed launch URL and Auth callback URLs open the app shell offline. A running device-only timer was recovered after offline reload through both routes in Chromium with this redirect reproduced locally.
