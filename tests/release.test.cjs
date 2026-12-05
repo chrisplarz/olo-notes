@@ -33,3 +33,18 @@ test('release configuration targets the renamed olo-notes main and rejects other
  assert.deepEqual({remote:configured.remote,branch:configured.branch},approved);
  for(const config of [{...approved,remote:'https://github.com/chrisplarz/loyly.git'},{...approved,remote:'https://github.com/other/olo-notes.git'},{...approved,branch:'unreviewed'}])assert.throws(()=>a.fetchGitHub(config),/Unexpected approved GitHub repository/);
 });
+test('offline navigation uses the canonical cached shell for the installed app and Auth callbacks',async()=>{
+ const {runInNewContext}=require('node:vm'),url='https://olonotes.com/',handlers={};
+ const rootResponse={redirected:false},redirectedResponse={redirected:true};
+ runInNewContext(fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8'),{
+  URL,
+  self:{location:new URL(url),registration:{scope:url},addEventListener:(name,handle)=>{handlers[name]=handle}},
+  caches:{match:async key=>key===url?rootResponse:key===url+'index.html'?redirectedResponse:undefined},
+  fetch:()=>assert.fail('Offline navigation made a network request')
+ });
+ for(const route of ['', 'index.html', '?olo-auth=social&code=mock', 'index.html?olo-auth=callback']){
+  let response;
+  handlers.fetch({request:{method:'GET',mode:'navigate',url:url+route},respondWith:result=>{response=result}});
+  assert.equal(await response,rootResponse);
+ }
+});

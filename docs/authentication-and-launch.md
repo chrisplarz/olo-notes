@@ -22,4 +22,6 @@ The sign-up landing follows the chat rendering with the text-only Ølo Notes wor
 
 The design-system file was inaccessible to the Figma connection. The accessible Updated App file’s Sign In label (`98:2058`) confirms the app typography and pine color. Provider artwork is bundled from [Apple’s sign-in button artwork endpoint](https://developer.apple.com/documentation/signinwithapplerestapi/get-a-sign-in-with-apple-button-that-contains-just-the-apple-logo.) and [Google’s branding assets](https://developers.google.com/identity/branding-guidelines).
 
-This candidate has no database changes. Automated tests and production publication require separate approval. Provider round trips, real-account linking, iPhone Home Screen behavior and rendered accessibility remain to be checked before publishing.
+The release has no database changes. Automated checks use mocked Auth providers and isolated browser storage. Provider round trips, real-account linking, and installed iPhone Home Screen behavior still need device review.
+
+Build 108 caches the canonical root document for both the root and `index.html` navigation routes. Sites redirects `index.html` to the root online, so caching the root directly lets the installed launch URL and Auth callback URLs open the app shell offline. A running device-only timer was recovered after offline reload through both routes in Chromium with this redirect reproduced locally.

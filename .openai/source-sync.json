@@ -119,7 +119,7 @@
     }
   },
   "prepared": {
-    "version": 107,
+    "version": 108,
     "files": {
       "assets/auth-apple.png": "841fd06ee643dd154855bf1afffe3432fd1d65454a04c72c3921ae8d85a79add",
       "assets/auth-google.png": "d1ce9c2af0b10a7333abc99bc706f9a6a199e5b65bf3e3009624f076b8638e6a",
@@ -162,9 +162,9 @@
       "assets/welcome-landscape.webp": "ef4edddaf93ad78b673bc3d377ed6dfdf66b5c2a30bdef967de4e6e41f0ef7b7",
       "icons/icon-192.png": "f89fba16440f02158adaa7ac1326744ba87838c2955a905af41c5ef0b782991a",
       "icons/icon-512.png": "0402c442aab7b2f15fa4b54e83fdfb21afd95f9d6f47d1290288a6116693836c",
-      "index.html": "6377138c32263bd145b5ed156c4cb05152f7bc6124c8ea53ca1bab2b23740adf",
+      "index.html": "b1f00aa9d8d9f74362819e373d37c5ab56b99c0d4716e19e9a4059ac7336cb94",
       "manifest.webmanifest": "3e8ba8756f557b560a9676c372949bbb82c25428fdc8e12212186eb17f4e9856",
-      "sw.js": "e545e0564deaaef67c5493ea4029268a9fbb71528f9e9d46526bd935b52641e4"
+      "sw.js": "c5cace8940659c8d2ef57c230869bc34b44fc0c4d885b0ae812e70c525661a5d"
     }
   }
 }
