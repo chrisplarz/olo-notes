@@ -10,7 +10,7 @@ async function boot(t,{width=390,guest={profile,visits:[visit('guest','private d
   if(!u.hostname.endsWith('.supabase.co'))return route.abort();requests.push({path:u.pathname,query:u.search,method,body:req.postData()});
   let body=null;const owner=(req.headers().authorization||'').replace('Bearer token-','');
   if(u.pathname==='/auth/v1/settings')body={external:{apple:true,google:true}};
-  else if(u.pathname==='/auth/v1/authorize')return route.fulfill({status:302,headers:{location:'http://localhost/?olo-auth=social&code=mock-code'}});
+  else if(u.pathname==='/auth/v1/authorize')return route.fulfill({contentType:'text/html',body:'<title>Mock OAuth provider</title>'});
   else if(u.pathname==='/auth/v1/token'){const data=req.postDataJSON(),id=data.email?.startsWith('b@')?'user-b':data.refresh_token?.includes('user-b')?'user-b':'user-a';body={access_token:'token-'+id,refresh_token:'refresh-'+id,expires_in:3600,user:{id,email:id+'@example.com'}}}
   else if(u.pathname==='/auth/v1/user')body={id:owner,email:owner+'@example.com'};
   else if(u.pathname==='/auth/v1/logout')body={};
@@ -24,7 +24,17 @@ async function boot(t,{width=390,guest={profile,visits:[visit('guest','private d
  await page.addInitScript(guest=>{if(guest&&!localStorage.getItem('loyly-journal-v1'))localStorage.setItem('loyly-journal-v1',JSON.stringify(guest))},guest);await page.goto(url);
  async function signIn(email='a@example.com'){await page.locator('#accountControl').click();await page.getByLabel('Email address',{exact:true}).fill(email);await page.getByLabel('Password',{exact:true}).fill('test-password-only');await page.getByRole('button',{name:'Sign In',exact:true}).last().click();await page.waitForFunction(()=>signedIn()&&!syncing);}
  async function signOut(){await page.evaluate(()=>{authBusy=false;showAccount()});await page.getByRole('button',{name:'Sign out',exact:true}).click();await page.waitForFunction(()=>activeOwner===null)}
- return {page,context,rows,requests,signIn,signOut,failWrites:v=>failWrites=v};
+ async function socialSignIn(provider){
+  await Promise.all([
+   page.waitForURL(url=>url.pathname==='/auth/v1/authorize'),
+   page.getByRole('button',{name:'Continue with '+provider}).click()
+  ]);
+  // Model the provider returning to the initiating tab without relying on
+  // Playwright interception of a cross-origin HTTP redirect chain.
+  await page.goto('http://localhost/?olo-auth=social&code=mock-code');
+  await page.waitForFunction(()=>signedIn()&&!initialLaunch);
+ }
+ return {page,context,rows,requests,signIn,signOut,socialSignIn,failWrites:v=>failWrites=v};
 }
 for(const width of [320,375,390,430,1280])test('Sign In matches approved structure and fits '+width+'px',async t=>{
  const {page}=await boot(t,{width});await page.locator('#accountControl').click();const d=page.getByRole('dialog',{name:'Sign In',exact:true});assert.equal(await d.isVisible(),true);assert.equal(await d.getByRole('heading').count(),1);assert.equal(await d.getByText('Settings',{exact:true}).count(),0);
@@ -69,8 +79,7 @@ test('first launch shows the reference entry and device-only choice persists on 
 });
 test('social OAuth uses PKCE and opens the verified journal',async t=>{
  const f=await boot(t,{guest:null});
- await f.page.getByRole('button',{name:'Continue with Google'}).click();
- await f.page.waitForFunction(()=>typeof signedIn==='function'&&signedIn()&&!initialLaunch);
+ await f.socialSignIn('Google');
  const redirect=f.requests.find(r=>r.path==='/auth/v1/authorize'),params=new URLSearchParams(redirect.query);
  assert.equal(params.get('provider'),'google');
  assert.equal(params.get('code_challenge_method'),'s256');
@@ -85,8 +94,8 @@ test('social OAuth uses PKCE and opens the verified journal',async t=>{
 });
 test('returning users wait for Auth before Home and never replay welcome',async t=>{
  const f=await boot(t,{guest:null});
- await f.page.getByRole('button',{name:'Continue with Apple'}).click();
- await f.page.waitForFunction(()=>typeof signedIn==='function'&&signedIn()&&!syncing);
+ await f.socialSignIn('Apple');
+ await f.page.waitForFunction(()=>!syncing);
  let release,started;
  const gate=new Promise(resolve=>{release=resolve}),startedRequest=new Promise(resolve=>{started=resolve});
  await f.page.route('**/auth/v1/user',async route=>{started();await gate;await route.fallback()});
