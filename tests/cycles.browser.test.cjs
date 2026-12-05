@@ -1,6 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
 for(const width of [390,1030])test(`Visits and multi-activity cycles at ${width}px`,async t=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true,args:['--no-sandbox']});t.after(()=>browser.close());const page=await browser.newPage({viewport:{width,height:951},reducedMotion:'reduce'});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(()=>localStorage.setItem('olo-auth-entry-visited','1'));
  await page.route('**/*',r=>r.request().url()==='http://loyly.test/'?r.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(__dirname,'../index.html'),'utf8')}):r.abort());await page.goto('http://loyly.test/');
  await page.evaluate(()=>{db.visits=[{id:'notes',date:localDate(),notes:'A calm visit',intervals:[{type:'cold',durationMs:60000,activity:['Meditation','Controlled breathing']}]},{id:'blank',date:localDate(),notes:'  ',intervals:[{type:'sauna',durationMs:60000,activity:[]}]}];persist();nav('journal')});
  assert.equal(await page.locator('#page-journal h1').textContent(),'Visits');assert.equal(await page.locator('#page-journal [aria-label="Has notes"]').count(),1);assert.match(await page.locator('#page-journal .visit-info').first().textContent(),/1 cycle/);assert.equal(await page.locator(width<680?'#bottomNav':'#sideNav').getByRole('button',{name:'Visits',exact:true}).count(),1);

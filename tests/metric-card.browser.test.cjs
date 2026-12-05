@@ -2,6 +2,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 for(const width of [320,390,768,1280])test('metric typography, pointer and keyboard states at '+width,async t=>{
  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});t.after(()=>browser.close());
  const page=await browser.newPage({viewport:{width,height:1000},reducedMotion:'reduce'});
+ await page.addInitScript(()=>localStorage.setItem('olo-auth-entry-visited','1'));
  await page.route('**/*',r=>r.request().url()==='http://olo.test/'?r.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(__dirname,'../index.html'),'utf8')}):r.abort());await page.goto('http://olo.test/');
  const tiles=page.locator('.home-activity>.metric-card');assert.equal(await tiles.count(),3);
  const expectedDefault=['rgb(223, 233, 223)','rgb(240, 223, 212)','rgb(217, 231, 232)'];
@@ -32,5 +33,6 @@ for(const width of [320,390,768,1280])test('metric typography, pointer and keybo
 });
 test('touch press has a darker fill without sticky hover',async t=>{
  const browser=await chromium.launch({headless:true});t.after(()=>browser.close());const page=await browser.newPage({viewport:{width:390,height:900},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+ await page.addInitScript(()=>localStorage.setItem('olo-auth-entry-visited','1'));
  await page.route('**/*',r=>r.request().url()==='http://olo.test/'?r.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(__dirname,'../index.html'),'utf8')}):r.abort());await page.goto('http://olo.test/');const tile=page.locator('.home-goal');await tile.scrollIntoViewIfNeeded();const b=await tile.boundingBox(),cdp=await page.context().newCDPSession(page);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2}]});assert.equal(await tile.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(193, 212, 193)');assert.equal(await tile.evaluate(e=>getComputedStyle(e).boxShadow),'none');await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});assert.equal(await tile.evaluate(e=>e.classList.contains('is-pressed')),false);assert.equal(await tile.evaluate(e=>getComputedStyle(e).boxShadow),'none');
 });

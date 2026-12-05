@@ -9,7 +9,9 @@ for(const width of [320,390,1280])test(`Live Timer indicator follows running act
  const live=page.getByRole('tab',{name:'Live Timer',exact:true}),guided=page.getByRole('tab',{name:'Guided Session',exact:true}),dot=live.locator('.live-timer-indicator');
  assert.equal(await dot.isVisible(),false);await guided.click();assert.equal(await dot.isVisible(),false);
  for(const [type,color] of [['sauna','rgb(209, 133, 89)'],['cold','rgb(110, 159, 171)'],['rest','rgb(129, 147, 136)']]){
-  await live.click();await page.locator(`.activity-btn[data-type=${type}]`).click();assert.equal(await dot.isVisible(),false);
+  await live.click();await page.locator(`.activity-btn[data-type=${type}]`).click();
+  if(type!=='rest')await page.getByRole('button',{name:type==='sauna'?'Sauna':'Cold plunge',exact:true}).click();
+  assert.equal(await dot.isVisible(),false);
   const before=await page.evaluate(()=>({id:draft.id,type:draft.current.type,startedAt:draft.current.startedAt}));
   await guided.click();assert.equal(await dot.isVisible(),true);assert.equal(await dot.getAttribute('data-type'),type);assert.equal(await dot.evaluate(e=>getComputedStyle(e).backgroundColor),color);assert.match(await live.getAttribute('aria-description'),/timer running/);
   assert.deepEqual(await page.evaluate(()=>({id:draft.id,type:draft.current.type,startedAt:draft.current.startedAt})),before);
