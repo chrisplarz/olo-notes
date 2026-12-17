@@ -195,6 +195,12 @@ body:has(.sheet-layer,.timer-info-dialog[open]){overflow:hidden}
 .day-recap .visit-moods{margin-top:10px}
 .day-recap .intention-text{margin:8px 0;font-size:14px}
 .day-recap .actions{margin-top:10px}
+/* Calendar selection follows the primary CTA palette. */
+#planCalendar{background-color:var(--pine);border-color:var(--pine);color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+#planCalendar option{background:var(--paper);color:var(--ink)}
+#planCalendar option:checked{background:var(--pine);color:#fff}
+#planCalendar:focus-visible{border-color:var(--pine);outline:2px solid var(--pine);outline-offset:3px;box-shadow:none}
+@media(forced-colors:active){#planCalendar{background:Field;color:FieldText;border-color:ButtonText}#planCalendar:focus-visible{outline-color:Highlight}#planCalendar option:checked{background:Highlight;color:HighlightText}}
 .planner-modal #planError:empty,.planner-modal #planStatus:empty{display:none}
 @media(max-width:600px){
  .sheet-layer{align-items:flex-end;padding:0;background:#19383280;overflow:hidden}
@@ -722,7 +728,7 @@ html.launch-pending .launch-status{position:fixed;inset:0;display:grid;place-con
 .auth-welcome-options :is(button,a):focus-visible{outline:2px solid white;outline-offset:3px}
 @media(max-width:440px){.auth-identity{margin-bottom:14px}.auth-identity img{max-width:168px}.auth-landscape{height:54%}}
 </style>
-<meta name="olo-release" content="109">
+<meta name="olo-release" content="110">
 </head>
 <body>
 <div class="launch-status" role="status"><div class="brand">Ølo Notes</div><p>Opening your journal…</p></div>
