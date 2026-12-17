@@ -111,6 +111,46 @@ test('returning users wait for Auth before Home and never replay welcome',async 
  assert.equal(await f.page.locator('#accountDialog').isVisible(),false);
  assert.equal(await f.page.locator('.welcome-intro').count(),0);
 });
+test('an existing cloud account on a new device bypasses first-run prompts and keeps guest data separate',async t=>{
+ const f=await boot(t);
+ f.rows.set('user-a',{revision:7,data:{profile,visits:[visit('remote','existing account note')],deleted:{}}});
+ const original=await f.page.evaluate(()=>localStorage.getItem('loyly-journal-v1'));
+ await f.signIn();
+ await f.page.waitForFunction(()=>!syncing&&!authBusy);
+ assert.equal(await f.page.locator('#accountDialog').isVisible(),false);
+ assert.equal(await f.page.locator('#page-home').isVisible(),true);
+ assert.deepEqual(await f.page.evaluate(()=>db.visits.map(v=>v.id)),['remote']);
+ assert.equal(await f.page.evaluate(()=>localStorage.getItem('loyly-journal-v1')),original);
+ assert.equal(await f.page.locator('.welcome-intro').count(),0);
+});
+test('an expired launch session offers sign-in or the saved journal without losing an active timer',async t=>{
+ const f=await boot(t);await f.signIn();
+ await f.page.getByRole('button',{name:'Keep separate',exact:true}).click();
+ await f.page.evaluate(()=>{
+  draft={id:'recover-timer',status:'active',date:localDate(),intervals:[],current:{type:'sauna',startedAt:Date.now(),running:true,accumulated:12000}};
+  persistDraft();cloud.session.expires_at=0;saveSession();
+ });
+ await f.page.route('**/auth/v1/token?grant_type=refresh_token',route=>route.fulfill({status:400,json:{code:'refresh_token_not_found',message:'Session expired'}}));
+ await f.page.reload();
+ const recovery=f.page.getByRole('dialog',{name:'Sign In',exact:true});await recovery.waitFor();
+ assert.match(await recovery.locator('.auth-status').textContent(),/session ended/);
+ await recovery.getByRole('button',{name:'Continue with this device’s journal'}).click();
+ assert.equal(await f.page.locator('#page-home').isVisible(),true);
+ assert.equal(await f.page.evaluate(()=>activeOwner),'user-a');
+ assert.equal(await f.page.evaluate(()=>draft.id),'recover-timer');
+ assert.equal(await f.page.evaluate(()=>draft.current.accumulated),12000);
+ assert.equal(await f.page.locator('.welcome-intro').count(),0);
+});
+test('public API-key rotation restores the same account and refreshes with the active key',async t=>{
+ const f=await boot(t,{guest:{profile:{goal:3,appearance:{dailyIntro:false}},visits:[]}});await f.signIn();
+ await f.page.evaluate(()=>{cloud.key='retired-public-key';cloud.session.expires_at=0;saveSession()});
+ let refreshKey;
+ await f.page.route('**/auth/v1/token?grant_type=refresh_token',async route=>{refreshKey=route.request().headers().apikey;await route.fallback()});
+ await f.page.reload();await f.page.waitForFunction(()=>signedIn()&&!initialLaunch&&!syncing);
+ assert.equal(refreshKey,await f.page.evaluate(()=>APP_CONFIG.supabasePublishableKey));
+ assert.equal(await f.page.evaluate(()=>activeOwner),'user-a');
+ assert.equal(await f.page.locator('#accountDialog').isVisible(),false);
+});
 test('recovery callback validates token, strips fragment, updates password and revokes session',async t=>{
  const f=await boot(t,{url:'http://localhost/?olo-auth=callback#type=recovery&access_token=token-user-a&refresh_token=refresh-user-a&expires_in=3600'});await f.page.getByRole('dialog',{name:'Choose a new password',exact:true}).waitFor();assert.equal(await f.page.evaluate(()=>location.hash),'');await f.page.getByLabel('Password',{exact:true}).fill('replacement-test-password');await f.page.getByRole('button',{name:'Save password',exact:true}).click();await f.page.getByRole('dialog',{name:'Sign In',exact:true}).waitFor();assert.ok(f.requests.some(r=>r.path==='/auth/v1/user'&&r.method==='PUT'));assert.ok(f.requests.some(r=>r.path==='/auth/v1/logout'));assert.equal(f.requests.some(r=>r.path==='/rest/v1/loyly_journals'),false);
 });

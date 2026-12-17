@@ -696,13 +696,13 @@ html.launch-pending .launch-status{position:fixed;inset:0;display:grid;place-con
 .auth-tagline{display:block;margin-top:10px;font:italic 400 clamp(1.15rem,4vw,2.125rem)/1.2 Lora,Georgia,serif}
 .auth-welcome .auth-identity::after{content:'';display:block;width:3rem;height:1px;background:currentColor;margin:clamp(21px,4dvh,40px) auto 0}
 .auth-welcome .auth-landscape{height:65%}
-.auth-welcome .auth-landscape svg{opacity:.78}
-.auth-welcome .auth-landscape::after{background:linear-gradient(to bottom,var(--auth-sky,var(--sand)) 2%,transparent 78%)}
+.auth-welcome .auth-landscape svg{opacity:.34}
+.auth-welcome .auth-landscape::after{background:linear-gradient(to bottom,var(--auth-sky,var(--sand)) 18%,transparent 78%)}
 .auth-welcome .auth-card{padding:0;background:transparent;border:0;box-shadow:none}
 .auth-welcome .auth-card h1{font-size:clamp(1.55rem,5.2vw,2.65rem);font-weight:500;letter-spacing:-.055em;line-height:1.16;margin-bottom:clamp(10px,2dvh,20px)}
 .auth-welcome .auth-description{font-size:clamp(1rem,2.8vw,1.375rem);line-height:1.5;margin-inline:auto;max-width:34rem;margin-bottom:0}
 .auth-welcome-options{position:relative;isolation:isolate;margin-top:clamp(24px,5dvh,54px);text-align:center;color:var(--auth-action-text,white)}
-.auth-welcome-options::before{content:'';position:absolute;inset:-18px -100vmax -100vmax;z-index:-1;background:linear-gradient(to bottom,transparent,rgba(17,33,29,.75) 110px,rgba(17,33,29,.75));pointer-events:none}
+.auth-welcome-options::before{content:'';position:absolute;inset:-18px -100vmax -100vmax;z-index:-1;background:linear-gradient(to bottom,transparent,rgba(17,33,29,.82) 110px,rgba(17,33,29,.82));pointer-events:none}
 .auth-welcome-options .auth-providers{gap:clamp(8px,1.2dvh,14px)}
 .account-dialog .auth-welcome-options .btn{width:100%;min-height:clamp(48px,6dvh,72px);border-radius:clamp(12px,2vw,22px);font-size:clamp(.9375rem,2.6vw,1.375rem);gap:clamp(10px,2vw,24px);padding-inline:14px}
 .auth-welcome-options .auth-providers .btn{color:#151a17;background:#fff;border:1px solid #fff}
@@ -722,7 +722,7 @@ html.launch-pending .launch-status{position:fixed;inset:0;display:grid;place-con
 .auth-welcome-options :is(button,a):focus-visible{outline:2px solid white;outline-offset:3px}
 @media(max-width:440px){.auth-identity{margin-bottom:14px}.auth-identity img{max-width:168px}.auth-landscape{height:54%}}
 </style>
-<meta name="olo-release" content="108">
+<meta name="olo-release" content="109">
 </head>
 <body>
 <div class="launch-status" role="status"><div class="brand">Ølo Notes</div><p>Opening your journal…</p></div>
@@ -1145,7 +1145,7 @@ function readCloudConfig(){
  let saved={};try{saved=JSON.parse(localStorage.getItem(CLOUDKEY))||{}}catch(e){}
  const app=appCloudConfig();
  if(!app)return saved; // Migration: legacy browser configuration still works until the app config is filled in.
- if(saved.url===app.url&&saved.key===app.key)return {...saved,...app}; // Keep existing login session.
+ if(saved.url===app.url)return {...saved,...app}; // Public API-key rotation does not change the account or project.
  // Project changed: do not reuse authentication tokens for a different Supabase instance.
  const next={...app};try{localStorage.setItem(CLOUDKEY,JSON.stringify(next))}catch{}return next;
 }
@@ -2001,7 +2001,7 @@ async function validSession(rejectedToken=null,signal=accountAbort?.signal){
  await accountLock('auth',async()=>{
   assertAccount(epoch,owner);const latest=sharedCloud();
   if(!latest.session||latest.userId!==cloud.userId)throw Object.assign(Error('Sign in to resume sync.'),{status:401});
-  cloud=latest;if(cloud.session.expires_at>Date.now()+60000&&cloud.session.access_token!==rejectedToken)return;
+  cloud={...latest,...appCloudConfig()};if(cloud.session.expires_at>Date.now()+60000&&cloud.session.access_token!==rejectedToken)return;
   const r=await cloudRequest('/auth/v1/token?grant_type=refresh_token',{method:'POST',auth:false,body:{refresh_token:cloud.session.refresh_token},signal});
   assertAccount(epoch,owner);cloud.session=sessionFrom(r);saveSession();
  },signal);
@@ -2083,7 +2083,7 @@ async function syncCloud(manual=false){
  if(syncing){syncPending=true;return}
  const owner=activeOwner,epoch=accountEpoch;syncing=true;syncError='';renderSyncStatus();
  try{await validSession();assertAccount(epoch,owner);const uid=await cloudUser();if(uid!==owner)throw Object.assign(Error('Account changed. Sign in again.'),{status:401});
-  await accountLock('journal-'+owner,async()=>{
+  return await accountLock('journal-'+owner,async()=>{
    for(let attempt=0;attempt<5;attempt++){
     assertAccount(epoch,owner);const rows=await cloudRequest('/rest/v1/loyly_journals?user_id=eq.'+encodeURIComponent(owner)+'&select=user_id,data,revision',{signal:accountAbort?.signal});assertAccount(epoch,owner);
     const row=rows?.[0],merged=mergedData(row?.data),version=localEditVersion;
@@ -2093,7 +2093,7 @@ async function syncCloud(manual=false){
      else {const updated=await cloudRequest('/rest/v1/loyly_journals?user_id=eq.'+encodeURIComponent(owner)+'&revision=eq.'+row.revision,{method:'PATCH',headers:{Prefer:'return=representation'},body:{data:merged,revision:row.revision+1},signal:accountAbort?.signal});acknowledged=!!updated?.length}
      assertAccount(epoch,owner);if(!acknowledged)continue;
      if(version!==localEditVersion){syncPending=true;continue}
-     adoptMerged(merged,true);syncPending=false;if(manual)toast('All changes saved.');return;
+     adoptMerged(merged,true);syncPending=false;if(manual)toast('All changes saved.');return {owner,existingJournal:!!row};
     }catch(e){if(e.status===409)continue;throw e}
    }throw Error('Your changes are safe. Another device is editing; retry sync.');
   });
@@ -2134,6 +2134,14 @@ const defaultAuthBrand=Object.freeze({
  onboarding:Object.freeze({offerOnFirstLaunch:true,continueLabel:'Continue without an account'})
 });
 let authBrand=defaultAuthBrand;
+// Presentation-only entry point for a future business profile. It never changes
+// providers, Supabase configuration, account ownership, or stored preferences.
+function configureAuthPresentation(profile={}){
+ const value=profile&&typeof profile==='object'?profile:{};
+ authBrand={...defaultAuthBrand,...value};
+ for(const key of ['colors','messaging','legal','onboarding'])authBrand[key]={...defaultAuthBrand[key],...value[key]};
+ return authBrand;
+}
 const authEntryScenes=new Set(['entry','signin','signup','reset','sent','verify','newpassword','invalid','callbackerror','socialerror']);
 function authEntryMarkup(title,body,actions,profile,welcome){
  const brand={...defaultAuthBrand,...profile};
@@ -2308,8 +2316,13 @@ async function acceptSession(r,email,{expectedOwner=null,signal}={}){
  renderAccountControl();renderSyncStatus();return knownAccount;
 }
 function finishSignIn(returning){
+ const epoch=accountEpoch,owner=activeOwner;
  rememberDeviceEntry();closeWelcome();nav('home');closeAccountDialog(true);
- void syncCloud().then(()=>{if(!returning&&!document.getElementById('accountDialog').open)offerGuestJournal()});
+ void syncCloud().then(result=>{
+  // A remote journal identifies a returning account even on a new device.
+  // A late sync must never open a first-run prompt for a different account.
+  if(result&&epoch===accountEpoch&&owner===activeOwner&&!returning&&!result.existingJournal&&!document.getElementById('accountDialog').open)offerGuestJournal();
+ });
 }
 function showConfirmation(){openAccountDialog('verify','<p class="small muted">Open the confirmation link in your email, then sign in to your journal.</p><p id="resendStatus" class="input-help" role="status"></p>',authActions('Resend confirmation','resendConfirmation()','Back to sign in',"showAuth('signin')"))}
 async function requestAuthEmail(kind,email,signal){
@@ -2436,12 +2449,14 @@ async function initializeAccount(){
   const legacyUnscoped=!cloud.userId;cloud.userId=uid;saveSession();sessionVerified=true;sessionNeedsAuth=false;syncError='';
   if(activeOwner!==uid)switchOwner(uid);
   if(recoverySession){showAuth('newpassword');return}
-  void syncCloud().then(()=>{if(legacyUnscoped&&!document.getElementById('accountDialog').open)offerGuestJournal()});
+  const restoredEpoch=accountEpoch;
+  void syncCloud().then(result=>{if(result&&restoredEpoch===accountEpoch&&activeOwner===uid&&legacyUnscoped&&!result.existingJournal&&!document.getElementById('accountDialog').open)offerGuestJournal()});
  }catch(error){
   if(epoch!==accountEpoch)return;
   if(authExpired(error)||error.code==='refresh_lock_unavailable'){
    sessionVerified=false;sessionNeedsAuth=true;
    if(recoverySession){recoverySession=false;openAccountDialog('invalid','<p>Request a fresh password-reset link to continue.</p>',authActions('Request a new link',"showAuth('reset')",'Continue to journal'))}
+   else if(initialLaunch&&!document.getElementById('accountDialog').open)showAuth('signin');
   }else{
    syncError='Couldn’t restore your connection. Your journal is saved on this device.';
    if(recoverySession)openAccountDialog('callbackerror','<p>Reconnect to continue your password reset.</p>',authActions('Try again','initializeAccount()','Cancel','cancelRecovery()'));
