@@ -3,7 +3,7 @@
   "github": {
     "remote": "https://github.com/chrisplarz/olo-notes.git",
     "branch": "main",
-    "commit": "0eb6c66705e8146ea27269040a676b2ff01f7db8",
+    "commit": "f8effa96ead4b7ae8c40d561240d9465d8883dc2",
     "files": {
       "assets/auth-apple.png": "841fd06ee643dd154855bf1afffe3432fd1d65454a04c72c3921ae8d85a79add",
       "assets/auth-google.png": "d1ce9c2af0b10a7333abc99bc706f9a6a199e5b65bf3e3009624f076b8638e6a",
@@ -46,9 +46,9 @@
       "assets/welcome-landscape.webp": "ef4edddaf93ad78b673bc3d377ed6dfdf66b5c2a30bdef967de4e6e41f0ef7b7",
       "icons/icon-192.png": "f89fba16440f02158adaa7ac1326744ba87838c2955a905af41c5ef0b782991a",
       "icons/icon-512.png": "0402c442aab7b2f15fa4b54e83fdfb21afd95f9d6f47d1290288a6116693836c",
-      "index.html": "b1f00aa9d8d9f74362819e373d37c5ab56b99c0d4716e19e9a4059ac7336cb94",
+      "index.html": "6f86e5927e353c561687df166ce3a89c5ab0d4b9f292d08bc0e9105961a679ca",
       "manifest.webmanifest": "3e8ba8756f557b560a9676c372949bbb82c25428fdc8e12212186eb17f4e9856",
-      "sw.js": "c5cace8940659c8d2ef57c230869bc34b44fc0c4d885b0ae812e70c525661a5d"
+      "sw.js": "73c0305cf2bdafc904127026182af1ebcb60b731883dd67c157168aff328cd9f"
     }
   },
   "design": {
@@ -118,10 +118,18 @@
       ],
       "reviewed": "2026-11-02",
       "membership": "Uses the real loylymemberships.com/card authenticated page; personal QR/ID is not copied to source or synchronized without a provider integration."
+    },
+    "heroReference": {
+      "fileKey": "uUSYiwpSoqZGEJdG9Jfksi",
+      "nodes": [
+        "166:6075"
+      ],
+      "reviewed": "2026-12-17",
+      "notes": "Hero only. Exact visit-hero.png and responsive background treatment from the code-layer preview; retain current app account control, dynamic copy, existing ripple motion and current design tokens. No transparent entry fade."
     }
   },
   "prepared": {
-    "version": 109,
+    "version": 114,
     "files": {
       "assets/auth-apple.png": "841fd06ee643dd154855bf1afffe3432fd1d65454a04c72c3921ae8d85a79add",
       "assets/auth-google.png": "d1ce9c2af0b10a7333abc99bc706f9a6a199e5b65bf3e3009624f076b8638e6a",
@@ -161,12 +169,13 @@
       "assets/rituals/ritual-dip.png": "2f9f6c90d009a37fdc2af19cf185c721dfa6ede6b87e8438dd38d7f71b2d5cea",
       "assets/rituals/ritual-lake.png": "21dc0d7df0677fa77ee897f8870fb49d942632de53dde1b65781938a10a527f5",
       "assets/rituals/ritual-sauna.png": "e31a2bc858d49b73ce66024fbfbdd8e1b8c6344b0ed4d03b0be70e96176ff7d9",
+      "assets/visit-hero.png": "471c6b181e83c3578cf6e41d12a22faa109ebc4ff00b1b5cf19bfdaec144dfb6",
       "assets/welcome-landscape.webp": "ef4edddaf93ad78b673bc3d377ed6dfdf66b5c2a30bdef967de4e6e41f0ef7b7",
       "icons/icon-192.png": "f89fba16440f02158adaa7ac1326744ba87838c2955a905af41c5ef0b782991a",
       "icons/icon-512.png": "0402c442aab7b2f15fa4b54e83fdfb21afd95f9d6f47d1290288a6116693836c",
-      "index.html": "6f86e5927e353c561687df166ce3a89c5ab0d4b9f292d08bc0e9105961a679ca",
+      "index.html": "b5f252e207aae9e5556f38f89bd3dc44dcc857724761f1b3b975fd7caf206c32",
       "manifest.webmanifest": "3e8ba8756f557b560a9676c372949bbb82c25428fdc8e12212186eb17f4e9856",
-      "sw.js": "73c0305cf2bdafc904127026182af1ebcb60b731883dd67c157168aff328cd9f"
+      "sw.js": "c01eb07db6d00fe63be48dee52e7a5995f567510983d4d3cb2584f58b70c34e7"
     }
   }
 }

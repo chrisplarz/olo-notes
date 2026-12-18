@@ -45,7 +45,32 @@ test('icon-only account control preserves the greeting and opens the account dia
  const page=await boot(t);await page.evaluate(()=>{activeOwner='11111111-1111-4111-8111-111111111111';cloud.userId=activeOwner;sessionVerified=true;cloud.session={access_token:'fixture-only'};cloud.email='fixture@example.test';renderAccountControl()});assert.equal(await page.locator('#accountControl').textContent(),'');const control=page.locator('#accountControl');assert.equal(await control.locator('.account-avatar-small svg').count(),1);assert.deepEqual(await control.evaluate(e=>{const avatar=e.querySelector('.account-avatar-small'),style=getComputedStyle(avatar);return [e.offsetWidth,e.offsetHeight,style.borderRadius,style.backgroundColor]}),[44,44,'50%','rgb(25, 56, 50)']);await control.click();assert.equal(await page.getByRole('dialog',{name:'Your account',exact:true}).isVisible(),true);await page.getByRole('button',{name:'Close dialog',exact:true}).click();await page.evaluate(()=>{db.profile.name='<b>Christina Smith';renderAccountControl();renderHome()});assert.equal(await page.locator('#accountControl').textContent(),'');assert.equal(await control.getAttribute('aria-label'),'Hi, <b>Christina. Open account');assert.equal(await page.locator('.home-greeting').textContent(),'Welcome back, <b>Christina.');assert.equal(await page.locator('.home-greeting b').count(),0);await page.evaluate(()=>{db.profile.name='';renderAccountControl()});assert.equal(await page.locator('#accountControl').textContent(),'');
 });
 test('calm motion follows hover, pause/resume and reduced motion without resetting timer',async t=>{
- const page=await boot(t,390,'no-preference');await page.evaluate(()=>{clearHomeRipple();homeRippleRestUntil=0});const hero=await page.locator('.hero').boundingBox();await page.locator('.hero .btn').first().hover();assert.equal(await page.locator('.hero').evaluate(e=>e.classList.contains('hero-ripple-interaction')),true);await page.mouse.move(0,0);assert.equal(await page.evaluate(()=>homeRippleRun),null);assert.equal(await page.locator('.hero').evaluate(e=>e.classList.contains('hero-settling')),true);const after=await page.locator('.hero').boundingBox();assert.ok(Math.abs(after.width-hero.width)<1&&Math.abs(after.height-hero.height)<1);
+ const page=await boot(t,390,'no-preference');
+ await page.waitForFunction(()=>!initialLaunch&&!welcomeRun);
+ await page.evaluate(()=>clearHomeRipple());
+ const hero=page.locator('.hero'),rings=hero.locator('.hero-wave-rings');
+ const before=await hero.boundingBox();
+ const gradient=await hero.evaluate(e=>getComputedStyle(e).backgroundImage);
+ await hero.locator('.btn').first().hover();
+ assert.equal(await hero.evaluate(e=>e.classList.contains('hero-ripple-interaction')),true);
+ assert.equal(await hero.locator('.hero-wave').count(),1);
+ assert.equal(await hero.evaluate(e=>getComputedStyle(e,'::before').content),'none');
+ const wave=await rings.evaluate(e=>{
+  const animation=e.getAnimations()[0];
+  animation.pause();
+  animation.currentTime=animation.effect.getTiming().duration*.22;
+  return {fill:getComputedStyle(e).boxShadow,opacity:Number(getComputedStyle(e).opacity)};
+ });
+ assert.notEqual(wave.fill,'none');
+ assert.ok(wave.opacity>.5);
+ await page.mouse.move(0,0);
+ assert.equal(await page.evaluate(()=>!!homeRippleRun),true);
+ await rings.evaluate(e=>e.getAnimations()[0].finish());
+ await page.waitForFunction(()=>!homeRippleRun);
+ assert.equal(await rings.evaluate(e=>getComputedStyle(e).opacity),'0');
+ assert.equal(await hero.evaluate(e=>getComputedStyle(e).backgroundImage),gradient);
+ const after=await hero.boundingBox();
+ assert.ok(Math.abs(after.width-before.width)<1&&Math.abs(after.height-before.height)<1);
  await page.evaluate(()=>{nav('journal');startInterval('cold')});assert.match(await page.locator('.timer-panel').evaluate(e=>getComputedStyle(e).backgroundImage),/radial-gradient/);assert.equal(await page.locator('.activity-btn[data-type="cold"]').evaluate(e=>getComputedStyle(e).borderColor),'rgb(110, 159, 171)');await page.getByRole('button',{name:'Pause',exact:true}).click();await page.waitForFunction(()=>timerRippleMotion.rate<.9&&timerRippleMotion.rate>0);await page.waitForFunction(()=>timerRippleMotion.rate===0);const stopped=await page.evaluate(()=>currentElapsed());assert.equal(await page.locator('.timer-ripples').evaluate(e=>e.classList.contains('is-idle')),true);assert.equal(await page.locator('.timer-ripples circle').first().evaluate(e=>getComputedStyle(e).animationName),'none');await page.waitForTimeout(180);assert.equal(await page.evaluate(()=>currentElapsed()),stopped);
  await page.getByRole('button',{name:'Resume',exact:true}).click();await page.waitForFunction(()=>timerRippleMotion.rate>0&&timerRippleMotion.rate<.9);await page.waitForFunction(()=>timerRippleMotion.rate===1);assert.equal(await page.evaluate(()=>draft.current.running),true);await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await page.locator('.timer-ripples circle').first().evaluate(e=>getComputedStyle(e).animationName),'none');assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
 });
