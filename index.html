@@ -25,12 +25,18 @@ body::before,body::after{content:'';position:fixed;inset:0;pointer-events:none;z
 body::before{background:url('./assets/paper.svg') repeat;opacity:.38}
 body::after{background:url('./assets/botanical.svg') no-repeat right -130px bottom -180px;background-size:650px 1000px;opacity:.12;-webkit-mask-image:linear-gradient(to right,transparent 12%,#000 72%);mask-image:linear-gradient(to right,transparent 12%,#000 72%)}
 .app{position:relative;z-index:1}
-.hero{background-image:radial-gradient(ellipse at 90% 90%,var(--pine2) 0%,transparent 65%)}
-.hero.is-rippling:before{animation:hero-water-settle 7.2s cubic-bezier(.16,.5,.25,1) both;animation-delay:var(--hero-ripple-delay,0ms);transform-origin:center;will-change:transform,opacity}
-.hero.is-rippling.hero-ripple-interaction:before{animation-name:hero-water-breathe}
-@keyframes hero-water-breathe{0%,100%{transform:scale(1);opacity:.7}48%{transform:scale(1.045);opacity:.8}}
-@keyframes hero-water-settle{0%{transform:scale(.08);opacity:0}16%{opacity:.18}72%{transform:scale(1.025);opacity:.62}100%{transform:scale(1);opacity:.7}}
-@media(prefers-reduced-motion:reduce){.hero.is-rippling:before{animation:none;transform:none;opacity:.7}}
+/* Figma Home 166:6075: retain the green surface and place the original spa image behind the rings. */
+#page-home .hero{min-height:318px;align-items:flex-start;background-image:linear-gradient(66.35deg,#1c3430 57.933%,transparent 70.917%),url('./assets/visit-hero.png'),radial-gradient(ellipse at 90% 90%,var(--pine2) 0%,transparent 65%);background-position:center,right top,center;background-repeat:no-repeat;background-size:100% 100%,53.23% 100%,100% 100%}
+#page-home .hero :focus-visible{outline:2px solid var(--button-light);outline-offset:3px}
+@media(max-width:950px){#page-home .hero{background-image:linear-gradient(90deg,#1c3430 38%,rgba(28,52,48,.9) 60%,transparent),url('./assets/visit-hero.png')}}
+@media(max-width:680px){#page-home .hero{background-image:linear-gradient(90deg,#1c3430 10%,rgba(28,52,48,.85) 68%,rgba(28,52,48,.55)),url('./assets/visit-hero.png');background-position:center,right center;background-size:100% 100%,auto 100%}}
+/* The green fill and ring edges move together over the photo gradient. */
+#page-home .hero::before{content:none}
+@media(max-width:680px){#page-home .hero{min-height:0;padding:28px}#page-home .hero .daily-wellness-saying{font-size:28px!important;display:block;overflow:visible;-webkit-line-clamp:unset;line-clamp:unset}}
+.hero-wave{position:absolute;inset:0;z-index:0;pointer-events:none;mask-image:linear-gradient(90deg,transparent var(--ripple-fade-end,0px),#000 var(--ripple-fade-start,0px));-webkit-mask-image:linear-gradient(90deg,transparent var(--ripple-fade-end,0px),#000 var(--ripple-fade-start,0px))}
+.hero-wave-rings{position:absolute;right:-88px;top:-130px;width:410px;height:410px;border:1px solid #789e8b;border-radius:50%;box-shadow:0 0 0 77px #203f37;transform-origin:center;opacity:0}
+.hero-wave-rings::before,.hero-wave-rings::after{content:"";position:absolute;inset:-39px;border:1px solid rgba(120,158,139,.6);border-radius:50%}.hero-wave-rings::after{inset:-78px;border-color:rgba(120,158,139,.3)}
+@media(max-width:680px){.hero-wave-rings{right:-235px}}
 .hero::after{inset:0;width:auto;height:auto;background:url('./assets/paper.svg'),radial-gradient(ellipse at 80% 100%,#6b8d75,transparent 70%);opacity:.12}
 .welcome-preference{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:18px;font-size:13px}
 .welcome-preference input{width:22px;height:22px;accent-color:var(--pine);flex-shrink:0}
@@ -363,11 +369,6 @@ body:has(.sheet-layer,.timer-info-dialog[open]){overflow:hidden}
 .timer-ripples.is-idle circle:nth-child(3){transform:translate(50px,8px) scale(3.5)!important;opacity:.07!important}
 .fort-union-share{display:inline-flex;align-items:center;gap:6px}
 .fort-union-share svg{width:15px;height:15px}
-/* Hover and touch ripple gently returns to its resting state. */
-.hero.hero-settling:before{animation:hero-ripple-rest 1.4s cubic-bezier(.2,.65,.3,1) both}
-@keyframes hero-ripple-rest{from{transform:scale(1.045);opacity:.8}to{transform:scale(1);opacity:.7}}
-@media(prefers-reduced-motion:reduce){.hero.hero-settling:before{animation:none}}
-
 /* Insights composes existing metric cards, tabs and progress tokens. */
 .insight-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:24px 0}.sync-footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}.insight-toolbar .tabs{margin:0}.insight-toolbar label{display:flex;align-items:center;gap:12px}.insight-toolbar select{width:auto;max-width:100%;margin:0}.insight-tabs{margin-top:28px}.insight-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:13px 0;border-bottom:1px solid var(--line)}.insight-row strong{text-align:right;font-weight:600}.insight-note{margin-top:22px!important;line-height:1.8}.insight-chart{gap:10px;margin-bottom:30px}.insight-chart .bar-col{min-width:0}.insight-chart small{font-size:11px}.insight-chart .bar-fill{margin-top:8px}.insight-chart small:first-child{bottom:0}#insightPanel h2{margin-top:0}#insightPanel h3{margin-top:0}#insightPanel .progress-line{margin:14px 0 20px}@media(max-width:680px){.insight-tabs{display:flex;width:100%}.insight-tabs .tab{flex:1;min-width:0;padding:10px 7px}.insight-chart{gap:5px}.insight-chart small{font-size:10px}.insight-toolbar{align-items:flex-start;flex-direction:column}}
 /* Figma 156:2315: recorded session time by activity. */
@@ -722,7 +723,7 @@ html.launch-pending .launch-status{position:fixed;inset:0;display:grid;place-con
 .auth-welcome-options :is(button,a):focus-visible{outline:2px solid white;outline-offset:3px}
 @media(max-width:440px){.auth-identity{margin-bottom:14px}.auth-identity img{max-width:168px}.auth-landscape{height:54%}}
 </style>
-<meta name="olo-release" content="109">
+<meta name="olo-release" content="114">
 </head>
 <body>
 <div class="launch-status" role="status"><div class="brand">Ølo Notes</div><p>Opening your journal…</p></div>
@@ -1468,28 +1469,69 @@ function planFortUnionVisit(){
 setInterval(refreshFortUnion,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshFortUnion()});window.addEventListener('focus',refreshFortUnion);
 
-// Animate the existing background rings once, then retain their exact resting artwork.
-let homeRipplePending=false,homeRippleRun=null,homeRippleKind='entry',homeRippleRestUntil=0;
-function clearHomeRipple(){const run=homeRippleRun;if(!run)return;homeRippleRun=null;clearTimeout(run.timer);run.motion.removeEventListener('change',run.motionChange);run.hero.classList.remove('is-rippling','hero-ripple-interaction');run.hero.style.removeProperty('--hero-ripple-delay');homeRippleRestUntil=Date.now()+1200}
+// Let the filled rings fade into the underlying gradient before replaying.
+const HOME_RIPPLE_DURATION=16000;
+let homeRipplePending=false,homeRippleRun=null,homeRippleKind='entry';
+function clearHomeRipple(){
+ const run=homeRippleRun;
+ if(!run)return;
+ homeRippleRun=null;
+ run.motion.removeEventListener('change',run.motionChange);
+ run.hero.classList.remove('is-rippling','hero-ripple-interaction');
+ run.animation?.cancel();
+}
+function attachHomeWave(run,hero){
+ run.animation?.cancel();
+ run.hero=hero;
+ const layer=hero.querySelector('.hero-wave');
+ const rings=layer.firstElementChild;
+ const box=hero.getBoundingClientRect(),actions=hero.querySelector('.actions').getBoundingClientRect(),last=hero.querySelector('.actions button:last-child').getBoundingClientRect();
+ const end=actions.left-box.left+(last.right-actions.left)*.5,start=Math.min(box.width,end+Math.min(160,box.width*.25));
+ layer.style.setProperty('--ripple-fade-end',end+'px');layer.style.setProperty('--ripple-fade-start',start+'px');
+ const circleRight=matchMedia('(max-width:680px)').matches?-235:-88,center=box.width-circleRight-205;
+ const scale=Math.max(1.35,(center-end+80)/205);
+ const frames=[
+  {transform:'scale(.96)',opacity:0,offset:0},
+  {transform:'scale(1)',opacity:.7,offset:.14},
+  {transform:`scale(${scale*.84})`,opacity:.18,offset:.72},
+  {transform:`scale(${scale})`,opacity:0,offset:1}
+ ];
+ if(run.restartFrom){
+  frames[0].offset=.08;
+  frames[1].offset=.22;
+  frames.unshift({...run.restartFrom,offset:0,easing:'ease-out'},{transform:run.restartFrom.transform,opacity:0,offset:.07});
+ }
+ const animation=rings.animate(frames,{duration:HOME_RIPPLE_DURATION,fill:'both'});
+ run.animation=animation;
+ animation.onfinish=()=>{if(homeRippleRun===run&&run.animation===animation)clearHomeRipple()};
+ animation.currentTime=Math.min(performance.now()-run.startedAt,HOME_RIPPLE_DURATION);
+ hero.classList.add('is-rippling');hero.classList.toggle('hero-ripple-interaction',run.kind==='interaction');
+}
 function mountHomeRipple(){
  const hero=document.querySelector('#page-home .hero');if(!hero||view!=='home')return;
- // Preserve the same motion progress through account or sync-driven Home rerenders.
- if(homeRippleRun){const run=homeRippleRun;if(run.hero!==hero){hero.style.setProperty('--hero-ripple-delay',`-${Math.min(7200,performance.now()-run.startedAt)}ms`);hero.classList.add('is-rippling');hero.classList.toggle('hero-ripple-interaction',run.kind==='interaction');run.hero=hero}return}
+ if(homeRippleRun){if(homeRippleRun.hero!==hero)attachHomeWave(homeRippleRun,hero);return}
  if(!homeRipplePending||document.hidden||initialLaunch||welcomeRun)return;
  const motion=matchMedia('(prefers-reduced-motion: reduce)');homeRipplePending=false;if(motion.matches)return;
- const run={hero,motion,kind:homeRippleKind,startedAt:performance.now(),timer:null,motionChange:null};homeRippleRun=run;hero.classList.add('is-rippling');hero.classList.toggle('hero-ripple-interaction',run.kind==='interaction');
+ const run={hero,motion,kind:homeRippleKind,startedAt:performance.now(),restartFrom:hero._rippleRestart};delete hero._rippleRestart;homeRippleRun=run;attachHomeWave(run,hero);
  run.motionChange=e=>{if(e.matches)clearHomeRipple()};motion.addEventListener('change',run.motionChange);
- run.timer=setTimeout(()=>{if(homeRippleRun===run)clearHomeRipple()},7200);
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearHomeRipple();else requestAnimationFrame(mountHomeRipple)});
-function triggerHomeButtonRipple(){if(view!=='home'||homeRippleRun||Date.now()<homeRippleRestUntil)return;homeRippleKind='interaction';homeRipplePending=true;mountHomeRipple()}
-document.addEventListener('pointerover',event=>{const button=event.target.closest?.('#page-home .hero');if(button&&!button.contains(event.relatedTarget)&&event.pointerType!=='touch'&&matchMedia('(hover:hover) and (pointer:fine)').matches)triggerHomeButtonRipple()});
-document.addEventListener('pointerdown',event=>{if(event.isPrimary&&event.button===0&&event.target.closest?.('#page-home .hero'))triggerHomeButtonRipple()});
+function triggerHomeButtonRipple(){
+ if(view!=='home')return;
+ const hero=document.querySelector('#page-home .hero');
+ if(homeRippleRun?.hero===hero){
+  const style=getComputedStyle(hero.querySelector('.hero-wave-rings'));
+  hero._rippleRestart={transform:style.transform==='none'?'scale(1)':style.transform,opacity:style.opacity};
+ }
+ clearHomeRipple();
+ homeRippleKind='interaction';
+ homeRipplePending=true;
+ mountHomeRipple();
+}
+document.addEventListener('pointerover',event=>{const hero=event.target.closest?.('#page-home .hero');if(hero&&!hero.contains(event.relatedTarget)&&event.pointerType!=='touch'&&matchMedia('(hover:hover) and (pointer:fine)').matches)triggerHomeButtonRipple()});
+document.addEventListener('pointerdown',event=>{if(event.isPrimary&&event.button===0&&event.pointerType==='touch'&&event.target.closest?.('#page-home .hero'))triggerHomeButtonRipple()});
 document.addEventListener('focusin',event=>{if(event.target.matches?.('#page-home .hero .actions button:focus-visible'))triggerHomeButtonRipple()});
-document.addEventListener('pointerout',event=>{const hero=event.target.closest?.('#page-home .hero');if(hero&&!hero.contains(event.relatedTarget)&&event.pointerType!=='touch'&&homeRippleRun?.kind==='interaction')settleHomeRipple()});
-document.addEventListener('pointerup',event=>{if(event.pointerType==='touch'&&event.target.closest?.('#page-home .hero'))settleHomeRipple()});
-document.addEventListener('pointercancel',event=>{if(event.target.closest?.('#page-home .hero'))settleHomeRipple()});
-function settleHomeRipple(){const hero=document.querySelector('#page-home .hero');if(!hero)return;clearHomeRipple();hero.classList.add('hero-settling');clearTimeout(hero._settleTimeout);hero._settleTimeout=setTimeout(()=>hero.classList.remove('hero-settling'),1400)}
+
 
 
 
@@ -1510,7 +1552,7 @@ const WELLNESS_SAYINGS=[
 function dailyWellnessSaying(){const day=localDate(),n=day.split('-').reduce((a,x)=>a*31+Number(x),17);return esc(WELLNESS_SAYINGS[Math.abs(n)%WELLNESS_SAYINGS.length])}
 function renderHome(){const name=db.profile.name?.trim(),plans=upcomingPlans();document.getElementById('page-home').innerHTML=`
 <h1 class="home-greeting">${name?`Welcome back, ${esc(name.split(/\s+/)[0])}.`:'Make space for yourself.'}</h1>
-<div class="hero"><div class="hero-content"><div class="eyebrow">TODAY'S VISIT</div><h2 class="daily-wellness-saying">${dailyWellnessSaying()}</h2>${draft?.intention?`<p class="intention-text">${esc(draft.intention)}</p>`:'<p>Track your sauna and cold plunges, and notice how you feel during this visit.</p>'}<div class="actions"><button class="btn btn-light" onclick="beginLive()">${icon('timer')} Start session ${icon('arrow')}</button><button class="btn" style="background:#3c5c4f;border-color:#6b8573" id="heroIntentionButton" onclick="beginIntention()">Set Intention</button></div></div></div>
+<div class="hero"><div class="hero-wave" aria-hidden="true"><div class="hero-wave-rings"></div></div><div class="hero-content"><div class="eyebrow">TODAY'S VISIT</div><h2 class="daily-wellness-saying">${dailyWellnessSaying()}</h2>${draft?.intention?`<p class="intention-text">${esc(draft.intention)}</p>`:'<p>Track your sauna and cold plunges, and notice how you feel during this visit.</p>'}<div class="actions"><button class="btn btn-light" onclick="beginLive()">${icon('timer')} Start session ${icon('arrow')}</button><button class="btn" style="background:#3c5c4f;border-color:#6b8573" id="heroIntentionButton" onclick="beginIntention()">Set Intention</button></div></div></div>
 
 ${plans.length?`<section class="card home-planned" aria-label="Upcoming planned visits"><h3>Next planned visit</h3><div class="home-plan-row"><div><strong>${pretty(plans[0].date,{weekday:'short',month:'short',day:'numeric'})} · ${esc(plans[0].time)}</strong><p class="small muted">${plans[0].duration} min · ${esc(plans[0].location||'Spa visit')} · ${esc(plans[0].timeZone)}</p></div><button class="btn btn-outline" onclick="openVisitPlanner('${plans[0].date}','${plans[0].id}')">View plan</button></div></section>`:''}
 ${renderWeeklyHome()}<div class="home-support"><div class="home-thought">${reflectionMarkup()}</div>${fortUnionMarkup()}</div>`;mountHomeRipple();requestAnimationFrame(mountHomeRipple)}
